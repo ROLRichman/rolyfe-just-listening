@@ -354,20 +354,22 @@ if("speechSynthesis" in window){
   window.speechSynthesis.addEventListener?.("voiceschanged",readVoices);
 }
 function setVoiceStatus(text){if($("voiceStatus"))$("voiceStatus").textContent=text;}
-function say(text){
+function say(text,languageOverride=null){
   state.lastSpeech=text;
+  state.lastSpeechLocale=languageOverride||null;
   if(!state.aiEnabled)return;
   if(!("speechSynthesis" in window)){setVoiceStatus("Speech voice unavailable on this browser.");return;}
   try{
     const installed=readVoices();
-    if(installed.length&&!state.preferredVoice){
+    const target=languageOverride||state.voiceLanguage||"en-US",voice=bestDeviceVoice(installed,target);
+    if(installed.length&&!voice){
       setVoiceStatus("Matching speech voice is not installed on this device.");
       return;
     }
     window.speechSynthesis.cancel();
     const utterance=new SpeechSynthesisUtterance(text);
-    utterance.lang=state.preferredVoice?.lang||state.voiceLanguage||"en-US";
-    if(state.preferredVoice)utterance.voice=state.preferredVoice;
+    utterance.lang=voice?.lang||target;
+    if(voice)utterance.voice=voice;
     utterance.rate=0.96;
     utterance.pitch=1.0;
     utterance.volume=Math.max(0,Math.min(1,state.voiceVolume/100));
@@ -377,9 +379,9 @@ function say(text){
     window.speechSynthesis.speak(utterance);
   }catch(_){setVoiceStatus("Tap Speak to hear Atlas");}
 }
-function setAtlasMessage(text,speak=false){
+function setAtlasMessage(text,speak=false,languageOverride=null){
   if($("atlasMessage"))$("atlasMessage").textContent=text;
-  if(speak&&state.aiEnabled)say(text);
+  if(speak&&state.aiEnabled)say(text,languageOverride);
 }
 function setAIEnabled(enabled){
   state.aiEnabled=Boolean(enabled);
@@ -426,8 +428,9 @@ function closeAtlas(){
   syncAtlasControls(false);
 }
 function toggleAtlas(){
-  if(!state.aiEnabled){setAIEnabled(true);openAtlas(true);setAtlasMessage("Atlas is back. I'm ready to help you find your next sound.",true);return;}
-  openAtlas(!$("atlasPanel").classList.contains("open"));
+  if($("atlasPanel").classList.contains("open")){closeAtlas();return;}
+  if(!state.aiEnabled)setAIEnabled(true);
+  openAtlas(true);explainOnPage(detectGuideRegion());
 }
 function radio(id){return document.getElementById(id);}
 const RADIO_GENRES={
@@ -703,9 +706,10 @@ async function filterReggaeTracks(list){
   return kept.filter(Boolean);
 }
 async function loadTrending(tag=state.trend,append=false){
-  if(state.trackLoading)return;
+  if(state.trackLoading){if(!append){state.queuedTrend=tag;updateGenreGuide();}return;}
   state.atlasFocus="trending";
   state.trend=tag;
+  updateGenreGuide();
   if(!append){state.trackPage=1;state.trackPages=1;state.tracks=[];}
   else state.trackPage=Math.min(10,state.trackPage+1);
   const page=state.trackPage;
@@ -734,6 +738,7 @@ async function loadTrending(tag=state.trend,append=false){
   }finally{
     state.trackLoading=false;
     renderTracks();
+    if(state.queuedTrend!==undefined){const next=state.queuedTrend;delete state.queuedTrend;if(next!==state.trend)loadTrending(next);}
   }
 }
 
@@ -1031,8 +1036,136 @@ async function loadArtist(name,mbid="",identity={}){
   }
 }
 
+
+const GENRE_GUIDE={"all":["Global","This is a worldwide popularity chart, not a music genre. It brings together tracks across styles; rankings come from the supplied Last.fm results, not real-time Spotify streams.","Sa a se yon klasman mondyal, se pa yon jan mizik. Li rasanble mizik plizyè estil dapre rezilta Last.fm.","C’est un classement mondial, pas un genre musical. Il rassemble plusieurs styles selon les résultats de Last.fm.","Es una lista mundial, no un género. Reúne estilos distintos según los resultados de Last.fm.","É uma lista mundial, não um gênero. Reúne estilos diferentes segundo os resultados do Last.fm."],"hip-hop":["Hip-Hop","Hip-hop grew out of Black and Latino communities in the Bronx. It includes rap, DJing, breaking and graffiti; the music emphasizes rhythm, rhyme, beats and storytelling.","Hip-hop soti nan kominote nwa ak latino nan Bronx. Li mete aksan sou rap, DJ, ritm ak rakonte istwa.","Le hip-hop s’est développé dans le Bronx. Il réunit rap, DJing, danse et graffiti; sa musique privilégie rythme, rimes et récits.","El hip-hop nació en comunidades negras y latinas del Bronx. Destacan el rap, el DJ, el ritmo y las historias.","O hip-hop surgiu em comunidades negras e latinas do Bronx. Destacam-se rap, DJs, ritmo e narrativas."],"old school hip hop":["Old School","Old School here means classic hip-hop, especially the early and golden-age eras. Expect distinctive drum breaks, scratching, sampling, rhythmic rhymes and storytelling. It is not a strict decade or a separate genre from hip-hop.","Old School isit la vle di hip-hop klasik, sitou epòk kòmansman ak laj dò a. Tande ritm tanbou, scratching, echantiyon ak pawòl ki rakonte istwa.","Old School désigne ici le hip-hop classique, notamment ses débuts et son âge d’or : breaks de batterie, scratch, samples et récits rimés.","Old School significa aquí hip-hop clásico, sobre todo sus inicios y época dorada: breaks, scratch, muestras y rimas narrativas.","Old School aqui significa hip-hop clássico, especialmente seus primeiros anos e era de ouro: batidas, scratch, samples e rimas narrativas."],"r&b":["R&B / Soul","Rhythm and blues and soul are related Black American traditions. R&B spans rhythmic, vocal-led music, while soul is especially associated with gospel-influenced expression and emotional singing.","R&B ak soul se tradisyon mizik nwa ameriken ki gen rapò. Yo mete aksan sou vwa, ritm ak emosyon; soul gen anpil enfliyans gospel.","Le R&B et la soul sont des traditions afro-américaines apparentées. Le chant, le rythme et l’émotion sont centraux; la soul est marquée par le gospel.","El R&B y el soul son tradiciones afroamericanas relacionadas. Destacan las voces, el ritmo y la emoción; el soul tiene influencia del góspel.","R&B e soul são tradições afro-americanas relacionadas. Destacam voz, ritmo e emoção; o soul tem influência do gospel."],"neo soul":["Neo-Soul","Neo-soul blends classic soul and R&B with modern production, hip-hop, jazz and funk. Listen for expressive singing, rich harmony and a relaxed, organic groove.","Neo-soul melanje soul klasik ak R&B, hip-hop, jazz ak funk; li gen vwa ekspresif ak amoni rich.","La neo-soul mêle soul classique, R&B, hip-hop, jazz et funk, avec des voix expressives et des harmonies riches.","El neo-soul mezcla soul clásico, R&B, hip-hop, jazz y funk, con voces expresivas y armonías ricas.","O neo-soul mistura soul clássico, R&B, hip-hop, jazz e funk, com vozes expressivas e harmonias ricas."],"reggae":["Reggae","Reggae developed in Jamaica from earlier Jamaican styles. It often features a deep bassline, offbeat accents, steady drums and lyrics about love, community, justice or spirituality.","Reggae devlope nan Jamayik. Li souvan gen gwo bas, aksan sou kontretàn, tanbou regilye ak pawòl sou lanmou, kominote oswa jistis.","Le reggae s’est développé en Jamaïque. Il se distingue souvent par une basse profonde, des contretemps et des thèmes sociaux ou spirituels.","El reggae se desarrolló en Jamaica. Suele tener bajo profundo, contratiempos y letras sobre amor, comunidad, justicia o espiritualidad.","O reggae surgiu na Jamaica. Costuma ter baixo profundo, acentos no contratempo e letras de amor, comunidade, justiça ou espiritualidade."],"dancehall":["Dancehall","Dancehall is a Jamaican sound-system tradition related to reggae, often with more prominent rhythmic vocal delivery, energetic riddims and party-oriented production, spanning digital and acoustic styles.","Dancehall se yon tradisyon sound system nan Jamayik, fanmi reggae, ak riddim enèjik ak vwa ki swiv ritm nan.","Le dancehall est une tradition jamaïcaine des sound systems, liée au reggae, avec des riddims énergiques et un chant parlé rythmé.","El dancehall es una tradición jamaicana de sound systems, relacionada con el reggae, con riddims enérgicos y voces rítmicas.","Dancehall é uma tradição jamaicana de sound systems ligada ao reggae, com riddims enérgicos e vocais rítmicos."],"afrobeats":["Afrobeats","Afrobeats is an umbrella for contemporary West African pop, particularly associated with Nigeria and Ghana. It blends dance rhythms, pop, hip-hop and local traditions. It differs from the older Afrobeat genre.","Afrobeats se yon fanmi mizik pop modèn Afrik de Lwès, sitou Nijerya ak Gana. Li melanje ritm dans, pop ak tradisyon lokal; li diferan de Afrobeat.","L’afrobeats rassemble des musiques pop contemporaines d’Afrique de l’Ouest, notamment du Nigeria et du Ghana. À distinguer de l’afrobeat.","Afrobeats reúne música pop contemporánea de África occidental, especialmente Nigeria y Ghana. Combina ritmos de baile y tradiciones locales; no es lo mismo que afrobeat.","Afrobeats reúne pop contemporâneo da África Ocidental, especialmente Nigéria e Gana, misturando dança e tradições locais; é diferente de afrobeat."],"country":["Country","Country comes from American folk, blues and other traditions. It often emphasizes storytelling, guitars and memorable vocal melodies, with sounds ranging from acoustic to contemporary pop-country.","Country soti nan tradisyon folk ak blues ameriken. Li mete aksan sou istwa, gita ak melodi vokal.","La country puise dans les traditions folk et blues américaines; elle privilégie les récits, les guitares et les mélodies vocales.","El country tiene raíces en el folk y blues estadounidenses, con historias, guitarras y melodías vocales.","O country tem raízes no folk e blues americanos, com histórias, guitarras e melodias vocais."],"soca":["Soca","Soca developed in Trinidad and Tobago from calypso and other influences. It is strongly tied to Carnival, dancing and infectious rhythmic energy, from melodic groovy soca to faster power soca.","Soca devlope nan Trinidad ak Tobago apati calypso ak lòt enfliyans. Li lye ak kanaval, dans ak ritm enèjik.","La soca s’est développée à Trinité-et-Tobago à partir du calypso et d’autres influences. Elle est liée au carnaval et à la danse.","La soca nació en Trinidad y Tobago a partir del calipso y otras influencias, vinculada al carnaval y al baile.","A soca surgiu em Trinidad e Tobago a partir do calipso e outras influências, ligada ao carnaval e à dança."],"kompa":["Kompa / Zouk","Kompa is a Haitian dance-music tradition known for a steady groove and guitar, keyboard, bass and percussion interplay. Zouk developed in the French Caribbean, especially Guadeloupe and Martinique; the styles share connections but are distinct.","Konpa se yon tradisyon mizik dans ayisyen ak ritm regilye, gita, klavye, bas ak pèkisyon. Zouk devlope nan Karayib fransè, sitou Gwadloup ak Matinik. Yo gen lyen men yo diferan.","Le compas est une musique de danse haïtienne au groove régulier. Le zouk s’est développé aux Antilles françaises, notamment en Guadeloupe et Martinique. Les deux styles sont liés mais distincts.","El kompa es música de baile haitiana de ritmo constante. El zouk se desarrolló en las Antillas francesas, especialmente Guadalupe y Martinica. Son estilos relacionados pero distintos.","O kompa é música de dança haitiana com groove constante. O zouk surgiu nas Antilhas francesas, especialmente Guadalupe e Martinica. São estilos relacionados, mas distintos."],"jazz":["Jazz","Jazz grew from Black American musical traditions. Improvisation, expressive rhythm, individual interpretation and musical conversation are central; styles range from swing and bebop to fusion and smooth jazz.","Jazz soti nan tradisyon mizik nwa ameriken. Enpwovizasyon, ritm ekspresif ak dyalòg ant mizisyen se eleman kle.","Le jazz est issu des traditions afro-américaines. L’improvisation, le rythme expressif et le dialogue musical sont essentiels.","El jazz surge de tradiciones afroamericanas. Son centrales la improvisación, el ritmo expresivo y el diálogo musical.","O jazz vem de tradições afro-americanas. Improvisação, ritmo expressivo e diálogo musical são centrais."],"pop":["Pop","Pop is a broad label for music designed for wide appeal, often with catchy hooks, clear song structures and polished production. It borrows from many genres.","Pop se yon gwo kategori mizik ki fèt pou yon laj piblik, avèk melodi fasil sonje ak pwodiksyon byen travay.","La pop désigne des musiques grand public aux mélodies mémorables et à la production soignée, inspirées de nombreux genres.","El pop reúne música de gran alcance, melodías memorables y producción cuidada, con influencias variadas.","Pop abrange música de grande público, melodias marcantes e produção elaborada, com influências diversas."],"rock":["Rock","Rock has roots in rhythm and blues and rock and roll. Electric guitars, strong rhythms and band performance are common, but its subgenres vary enormously.","Rock gen rasin nan rhythm and blues ak rock and roll. Gita elektrik, ritm fò ak gwoup mizisyen souvan prezan.","Le rock prend racine dans le rhythm and blues et le rock and roll. Guitares électriques et rythmes puissants sont souvent présents.","El rock tiene raíces en el rhythm and blues y el rock and roll, con guitarras eléctricas y ritmos fuertes.","O rock tem raízes no rhythm and blues e rock and roll, com guitarras elétricas e ritmos fortes."],"electronic":["Electronic","Electronic music uses synthesizers, drum machines, sampling and digital production. It spans ambient, house, techno, drum and bass and many other styles, not just dance music.","Mizik elektwonik sèvi ak sentetizè, machin tanbou, echantiyon ak pwodiksyon dijital; li gen anpil estil.","La musique électronique utilise synthétiseurs, boîtes à rythmes, samples et production numérique; elle couvre de nombreux styles.","La música electrónica utiliza sintetizadores, cajas de ritmos, muestras y producción digital; abarca muchos estilos.","Música eletrônica usa sintetizadores, baterias eletrônicas, samples e produção digital; inclui muitos estilos."],"latin":["Latin","Latin music is an umbrella, not one rhythm. It includes many traditions connected to Latin America and its diasporas, such as salsa, bachata, merengue, reggaeton and regional styles.","Mizik latin se yon gwo fanmi estilos ki soti Amerik Latin ak dyaspora li, tankou salsa, bachata, merengue ak reggaeton.","La musique latine regroupe de nombreuses traditions d’Amérique latine et de ses diasporas, dont salsa, bachata, merengue et reggaeton.","La música latina abarca muchas tradiciones de América Latina y sus diásporas, como salsa, bachata, merengue y reguetón.","A música latina reúne muitas tradições da América Latina e suas diásporas, como salsa, bachata, merengue e reggaeton."]};
+const GENRE_ALIASES={"global":"all","all":"all","hip hop":"hip-hop","rap":"hip-hop","old school":"old school hip hop","old school hip hop":"old school hip hop","classic hip hop":"old school hip hop","r b":"r&b","rnb":"r&b","r b soul":"r&b","rhythm and blues":"r&b","soul":"r&b","neo soul":"neo soul","reggae":"reggae","reggae roots":"reggae","dancehall":"dancehall","dancehall bashment":"dancehall","afrobeats":"afrobeats","country":"country","country music":"country","soca":"soca","soca calypso":"soca","kompa":"kompa","konpa":"kompa","compas":"kompa","zouk":"kompa","kompa zouk":"kompa","jazz":"jazz","smooth jazz":"jazz","pop":"pop","rock":"rock","electronic":"electronic","electronics":"electronic","latin":"latin"};
+const GUIDE_NAMES={home:"Listening lounge",mood:"Choose your sound",trending:"Popular & trending",artist_picks:"Artist Vault",artist_search:"Artist search",artist_profile:"Artist spotlight",podcasts:"Podcast lounge",saved:"My Listening List",radio:"Live radio",dj:"DJ Studio"};
+let lastGuideRegion="",lastGuideSignature="",guideRegionLocked="";
+function guideNormalize(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 &]+/g," ").replace(/&/g," ").replace(/\s+/g," ").trim()}
+function guideGenre(raw){const key=guideNormalize(raw);return GENRE_ALIASES[key]|| (Object.hasOwn(GENRE_GUIDE,raw)?raw:"");}
+function selectedGuideGenre(){return guideGenre(state.queuedTrend??state.trend)||"all";}
+function describeGenre(raw){const key=guideGenre(raw)||"all",row=GENRE_GUIDE[key];const base=String(state.voiceLanguage||"en-US").split("-")[0],idx={en:1,ht:2,fr:3,es:4,pt:5}[base]||1;return {text:row[0]+". "+row[idx],lang:idx===1&&base!=="en"?"en-US":state.voiceLanguage||"en-US"};}
+function updateGenreGuide(){const key=selectedGuideGenre(),name=GENRE_GUIDE[key][0];if($("atlasExplainGenre"))$("atlasExplainGenre").textContent="✦ Atlas · Explain "+name;if($("atlasGenreSelection"))$("atlasGenreSelection").textContent="Selected: "+name;if($("atlasGenreInline"))$("atlasGenreInline").hidden=true;document.querySelectorAll("[data-trend]").forEach(b=>{const selected=guideGenre(b.dataset.trend)===key;b.setAttribute("aria-pressed",String(selected));b.classList.toggle("selected",selected);});}
+function guideVisible(element){if(!element||element.hidden||!element.getClientRects().length)return false;const r=element.getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight;}
+function detectGuideRegion(){
+  if(lastGuideRegion==="radio"&&radio("rolRadioPanel")?.classList.contains("open"))return "radio";
+  const regions=[["home",document.querySelector(".hero")],["mood",$("moodMenu")],["trending",$("discover")],["artist_picks",$("artist-vault")],["podcasts",$("podcasts")],["saved",$("my-list")],["dj",$("dj-studio")]];
+  const point=window.innerHeight*.36;
+  const visible=regions.filter(([,el])=>guideVisible(el)).map(([k,el])=>{const r=el.getBoundingClientRect();return [k,point>=r.top&&point<=r.bottom?0:Math.min(Math.abs(r.top-point),Math.abs(r.bottom-point))]});
+  let region=visible.sort((a,b)=>a[1]-b[1])[0]?.[0]||lastGuideRegion||"home";
+  if(region==="artist_picks"){
+    if(guideVisible($("artistProfile"))&&state.currentArtist)return "artist_profile";
+    if(guideVisible($("artistResults"))&&state.artistSearchQuery)return "artist_search";
+  }
+  return region;
+}
+function guideRegionLabel(region){return region==="trending"?"Popular & trending · "+GENRE_GUIDE[selectedGuideGenre()][0]:GUIDE_NAMES[region]||"Listening lounge";}
+function refreshAtlasContext(region=detectGuideRegion()){state.atlasFocus=region;const el=$("atlasContextLabel");if(el)el.textContent=guideRegionLabel(region);return region;}
+function guideSignature(region){return [region,selectedGuideGenre(),region==="radio"?radio("rolRadioStation")?.textContent:"",region==="artist_profile"?state.currentArtist?.name:"",region==="artist_search"?state.artistSearchQuery:"",region==="podcasts"?state.podcastSearchQuery:"",region==="saved"?state.saved.length:"",state.voiceLanguage].join("|");}
+function guideList(values,max=8){return values.filter(Boolean).slice(0,max).join("; ");}
+function sectionGuide(region,read=false){
+  let t="";
+  if(region==="trending"){
+    const g=describeGenre(selectedGuideGenre());if(!read)return g;
+    t=GENRE_GUIDE[selectedGuideGenre()][0]+": "+GENRE_GUIDE[selectedGuideGenre()][1]+" ";
+    t+=state.trackLoading?"The chart is loading.":state.tracks.length?("The first displayed entries are: "+guideList(state.tracks.map((x,i)=>(i+1)+". "+x.name+(x.artist?" by "+x.artist:"")))+"."):"No tracks are loaded. Refresh or choose another chart. The genre explanation still works.";
+  }else if(region==="radio"){
+    const genre=radio("rolRadioGenre")?.selectedOptions?.[0]?.textContent||"",station=radio("rolRadioStation")?.textContent?.trim()||"";
+    t="This is your live radio. Pick a genre and a country, choose a station, then press Play. Previous and Next change stations; Mute lowers sound to silence and the volume slider adjusts listening level. Save a station with the heart. Rewind or catch-up is available only when a station supplies a buffer or replay.";
+    if(genre)t+=" Selected genre: "+genre+".";
+    if(station&&!/choose a station/i.test(station))t+=" Selected station: "+station+".";
+    const g=guideGenre(genre);if(g)t+=" "+GENRE_GUIDE[g][1];
+  }else if(region==="mood"){
+    t="Choose a mood or music style to discover music. Your choice opens the matching chart or station selection. You can ask me to explain a genre without starting playback.";
+  }else if(region==="artist_profile"){
+    const a=state.currentArtist;t=a?"You’re exploring "+a.name+". This spotlight separates artist identity, biography, releases, listeners and related artists. Album and EP counts and listening statistics come from their named providers and may differ.":"Choose an artist to open their spotlight.";
+    if(read&&a){const albums=guideList((a.albums||[]).map(x=>x.name));const tracks=guideList((a.tracks||[]).map(x=>x.name));if(albums)t+=" Displayed releases: "+albums+".";if(tracks)t+=" Displayed tracks: "+tracks+".";}
+  }else if(region==="artist_search"){
+    t="Artist search helps you find the correct musician or group, especially when names overlap. Choose a result after checking identity details. ";
+    if(state.artistMatches.length)t+="Displayed matches: "+guideList(state.artistMatches.map(x=>x.name+(x.disambiguation?" — "+x.disambiguation:"")))+".";
+    else t+="No matching artist is currently listed.";
+  }else if(region==="artist_picks"){
+    const sel=$("artistCategory"),cat=sel?.selectedOptions?.[0]?.textContent||"artist collection",arr=ARTIST_COLLECTIONS[sel?.value]||ARTIST_COLLECTIONS.headliners;
+    t="The Artist Vault explores musicians, lyricists, songwriters and producers by era, genre and role. Selected collection: "+cat+". Choose a name for a spotlight, or type any artist in search.";
+    if(read)t+=" Currently shown: "+guideList(arr.slice(state.artistPickPage*15,state.artistPickPage*15+15),15)+".";
+  }else if(region==="podcasts"){
+    t="The Podcast Lounge lets you find shows by topic, title or host. Choose a topic or search, then open episodes or the publisher’s player. Save shows you want to revisit.";
+    if(state.podcastSearchQuery)t+=" Current search: "+state.podcastSearchQuery+".";
+    if(read&&state.podcastResults.length)t+=" Displayed shows: "+guideList(state.podcastResults.map(x=>x.title+" by "+x.publisher))+".";
+  }else if(region==="saved"){
+    t="My Listening List stores your saved tracks, albums and podcasts on this device. Tap Open to visit the official service or Remove to clear an entry. You currently have "+state.saved.length+" saved item"+(state.saved.length===1?"":"s")+".";
+    if(read&&state.saved.length)t+=" Saved items: "+guideList(state.saved.map(x=>x.title))+".";
+  }else if(region==="dj"){
+    t="The DJ Studio is your performance booth. Open the mixer to use Deck A and B, the crossfader, EQ, sampler and the separate live radio channel. Atlas DJ Coach is available inside the studio. Use files you own or have permission to use. The listening player and DJ radio are separate; pause one if you want just one sound source.";
+  }else{
+    t="Welcome to your listening lounge. Start listening opens live stations. Explore the music genres, discover artists and podcasts, save favorites, or enter the DJ Studio. The floating Atlas button follows the section you’re viewing; ask me to explain it or control the radio.";
+  }
+  return {text:t,lang:String(state.voiceLanguage||"en-US").startsWith("en")?state.voiceLanguage||"en-US":"en-US"};
+}
+function localGuideReply(raw){
+  const q=guideNormalize(raw);
+  if(/^read (?:the )?current discovery chart|^read (?:this|the) chart/.test(q))return sectionGuide("trending",true);
+  if(/^read this artist spotlight/.test(q))return sectionGuide("artist_profile",true);
+  if(/^read this artist collection/.test(q))return sectionGuide("artist_picks",true);
+  if(/^read these artist search matches/.test(q))return sectionGuide("artist_search",true);
+  if(/^read these podcast search results/.test(q))return sectionGuide("podcasts",true);
+  if(/^(?:explain|describe|tell me about|what is|whats|what are|what does|what s|what do|how does|how do i use|c est quoi|qu est ce que|explique|explica|explicame|que es|que significa|kisa|ki sa|eksplike|o que e)\b/.test(q)){
+    const control=[
+      [/\b(?:refresh|reload|refresh button)\b/,"Refresh requests the current discovery chart again. If the provider cannot return results, try another genre or use live radio. Atlas can still explain the category."],
+      [/\b(?:rewind|go live|catch up|forward)\b/,"Rewind and forward work only when the station supplies a replay or time buffer. Go Live returns to the live position when supported."],
+      [/\b(?:mute|volume|volume slider)\b/,"Mute silences radio without changing your station. The volume slider changes the radio level. Atlas has a separate speaking volume in her panel."],
+      [/\b(?:previous|next station|next button)\b/,"Previous and Next move between stations in the current station list. Playback depends on the broadcaster and your browser."],
+      [/\b(?:save station|heart|favorites|favourites)\b/,"The heart saves a station on this device, so you can select it again from Saved Stations. You can also save tracks and podcasts to My Listening List."],
+      [/\b(?:country|countries)\b/,"The country selector changes the region used to discover radio stations. It does not change your location or language."],
+      [/\b(?:play button|pause button|resume button)\b/,"Play starts your selected station, Pause stops audio temporarily, and Resume requests playback again. A station must be selected first."]
+    ].find(r=>r[0].test(q)&&!(/\b(?:country music|genre|country radio)\b/.test(q)&&r[0].source.includes("countries")));
+    if(control&&(/button|control|slider|what does|how does|how do i use/.test(q)))return {text:control[1],lang:"en-US"};
+    const explicit=Object.keys(GENRE_ALIASES).filter(k=>!["all","global"].includes(k)&&new RegExp("(?:^| )"+k+"(?: |$)").test(q)).sort((a,b)=>b.length-a.length);
+    const keys=[...new Set(explicit.map(k=>GENRE_ALIASES[k]))];
+    // Prefer the most specific alias: Old School and Neo-Soul should not be mistaken for their parent styles.
+    if(!/\b(?:difference|different|versus|vs|compare|diferencia|diferenca|diferans|difference)\b/.test(q)&&keys.length)return describeGenre(keys[0]);
+    if(keys.length>=2){const first=describeGenre(keys[0]),second=describeGenre(keys[1]);return {text:first.text+" "+second.text,lang:first.lang};}
+    if(/\b(?:global|worldwide chart)\b/.test(q))return describeGenre("all");
+    if(/\b(?:radio controls|radio panel|music stations|live radio)\b/.test(q))return sectionGuide("radio");
+    if(/\b(?:podcast lounge|podcasts?)\b/.test(q))return sectionGuide("podcasts");
+    if(/\b(?:saved list|listening list|saved items)\b/.test(q))return sectionGuide("saved");
+    if(/\b(?:dj studio|mixer|dj booth)\b/.test(q))return sectionGuide("dj");
+    if(/\b(?:artist vault|artist collection|artist search|artist spotlight)\b/.test(q))return sectionGuide(state.atlasFocus?.startsWith("artist_")?state.atlasFocus:"artist_picks");
+    if(/^(?:explain this section|explain this page|explain this|explain selected genre|explain the selected genre|what is this|what are these|what are these buttons|what is this section|what does this do|what do these do|how do i use this|how do i use this section|what am i looking at|tell me about this|tell me about these|describe this|kisa sa ye|ki sa sa ye|eksplike sa|explique ca|c est quoi ca|que es esto|que son estos|explica esto|o que e isso)$/.test(q))return sectionGuide(guideRegionLocked||detectGuideRegion());
+  }
+  if(/^(?:where am i|what am i looking at|how does this section work|how does this work|help with this section)$/.test(q))return sectionGuide(guideRegionLocked||detectGuideRegion());
+  return null;
+}
+function explainOnPage(region=detectGuideRegion(),force=false){
+  const key=guideSignature(region);refreshAtlasContext(region);
+  if(!force&&key===lastGuideSignature)return;
+  if(state.atlasBusy)return;
+  lastGuideSignature=key;
+  if(!state.aiEnabled)setAIEnabled(true);
+  openAtlas(true);
+  guideRegionLocked=region;
+  sendAtlasMessage("Explain this section",{focus:false});
+  guideRegionLocked="";
+}
+function explainSelectedGenre(){
+  const compact=document.documentElement.classList.contains("connect-listening");
+  if(compact){
+    const answer=describeGenre(selectedGuideGenre()),box=$("atlasGenreInline");box.textContent=answer.text;box.hidden=false;
+    if(state.aiEnabled)say(answer.text,answer.lang);
+    return;
+  }
+  explainOnPage("trending",true);
+}
+function noteGuideInteraction(event){
+  const target=event.target instanceof Element?event.target:null;if(!target)return;
+  if(target.closest("#rolRadioRoot")){lastGuideRegion="radio";return;}
+  const region=target.closest("#discover,#artist-vault,#podcasts,#my-list,#dj-studio,#moodMenu,.hero,.quick");
+  if(region){lastGuideRegion=region.id==="artist-vault"?"artist_picks":region.id==="discover"?"trending":region.id==="my-list"?"saved":region.id==="dj-studio"?"dj":region.id==="moodMenu"?"mood":region.id==="podcasts"?"podcasts":"home";}
+}
+
 function atlasPageContext(){
   const context={section:state.atlasFocus||"trending"};
+  if(["radio","home","mood","saved","dj"].includes(context.section))return {...context,visibleSection:guideRegionLabel(context.section),guidance:sectionGuide(context.section).text};
   if(state.atlasFocus==="artist_profile"&&state.currentArtist){
     const artist=state.currentArtist;
     return {...context,artist:{name:artist.name,identity:[artist.identity?.disambiguation,artist.identity?.type,artist.identity?.area,artist.identity?.begin?(artist.identity?.end?artist.identity.begin+"–"+artist.identity.end:"since "+artist.identity.begin):""].filter(Boolean).join(" · "),biography:artist.bio||$("artistBio")?.textContent||"",profileDetails:$("artistStats")?.textContent||"",albumsAndEPs:$("albumCount")?.textContent||artist.albumCountText||"Not indexed",albumCountSource:$("albumCount")?.title||artist.albumCountNote||"MusicBrainz release-group count",listeners:$("artistListeners")?.textContent||"—",plays:$("artistPlays")?.textContent||"—",popularAlbums:artist.albums.slice(0,8).map(item=>({title:item.name||"Untitled release",plays:item.playcount?number(item.playcount):"Not supplied"})),topTracks:artist.tracks.slice(0,8).map(item=>({title:item.name||"Untitled track",artist:item.artist?.name||artist.name,plays:item.playcount?number(item.playcount):"Not supplied"})),relatedArtists:artist.relatedArtists.slice(0,10)}};
@@ -1050,7 +1183,7 @@ function atlasPageContext(){
 function askAtlasToRead(prompt){
   if(!state.aiEnabled)setAIEnabled(true);
   openAtlas(true);
-  sendAtlasMessage(prompt);
+  sendAtlasMessage(prompt,{focus:false});
 }
 function appendAtlasChat(role,text){
   const log=$("atlasChatLog");
@@ -1116,7 +1249,7 @@ function runAtlasAction(action,value=""){
   }
   return true;
 }
-async function sendAtlasMessage(raw){
+async function sendAtlasMessage(raw,options={}){
   const message=String(raw||"").trim();
   if(!message||state.atlasBusy||!state.aiEnabled)return;
   state.atlasHistory.push({role:"user",content:message});
@@ -1127,6 +1260,13 @@ async function sendAtlasMessage(raw){
   $("atlasSend").disabled=true;
   setVoiceStatus("Atlas is thinking…");
   try{
+    const guide=localGuideReply(message);
+    if(guide){
+      state.atlasHistory.push({role:"assistant",content:guide.text});state.atlasHistory=state.atlasHistory.slice(-8);
+      appendAtlasChat("assistant",guide.text);setAtlasMessage(guide.text,true,guide.lang);
+      setVoiceStatus("Atlas page guide · local explanation"+(guide.lang==="en-US"&&!String(state.voiceLanguage).startsWith("en")?" · English fallback":""));
+      return;
+    }
     const localReply=localRadioReply(message);
     if(localReply!==null){
       state.atlasHistory.push({role:"assistant",content:localReply});
@@ -1172,7 +1312,7 @@ async function sendAtlasMessage(raw){
   }finally{
     state.atlasBusy=false;
     $("atlasSend").disabled=false;
-    $("atlasChatInput").focus({preventScroll:true});
+    if(options.focus!==false)$("atlasChatInput").focus({preventScroll:true});
   }
 }
 function beginVoiceInput(){
@@ -1203,7 +1343,11 @@ function bind(){
   $("atlasDock").addEventListener("click",toggleAtlas);
   $("closeAtlas").addEventListener("click",closeAtlas);
   $("atlasPower").addEventListener("click",()=>setAIEnabled(!state.aiEnabled));
-  $("atlasSpeak").addEventListener("click",()=>say(state.lastSpeech||voiceSample(state.voiceLanguage)));
+  $("atlasSpeak").addEventListener("click",()=>say(state.lastSpeech||voiceSample(state.voiceLanguage),state.lastSpeechLocale||null));
+  $("atlasExplainGenre")?.addEventListener("click",explainSelectedGenre);
+  $("atlasExplainCurrent")?.addEventListener("click",()=>explainOnPage(detectGuideRegion(),true));
+  document.addEventListener("click",noteGuideInteraction,true);document.addEventListener("change",noteGuideInteraction,true);
+  window.addEventListener("scroll",()=>{if(lastGuideRegion==="radio"&&!radio("rolRadioPanel")?.classList.contains("open"))lastGuideRegion="";if($("atlasPanel").classList.contains("open"))refreshAtlasContext();},{passive:true});
   $("atlasTalk").addEventListener("click",beginVoiceInput);
   $("atlasChatForm").addEventListener("submit",event=>{event.preventDefault();sendAtlasMessage($("atlasChatInput").value);});
   $("atlasReadArtist")?.addEventListener("click",()=>askAtlasToRead("Read this artist spotlight to me. Explain the identity, biography, the displayed album/EP count, listeners, plays, popular releases, top tracks and related artists. Clearly distinguish the data providers."));
@@ -1216,7 +1360,7 @@ function bind(){
     readVoices();
     try{window.speechSynthesis?.cancel();}catch(_){}
     if(state.recognition){try{state.recognition.stop();}catch(_){} state.recognition=null;}
-    state.lastSpeech=voiceSample(state.voiceLanguage);
+    state.lastSpeech=voiceSample(state.voiceLanguage);state.lastSpeechLocale=null;
     setVoiceStatus("Language selected. Tap Speak to test Atlas’s voice.");
     try{localStorage.setItem("rolyfeJustListening.atlasLanguage.v1",state.voiceLanguage);}catch(_){} 
   });
@@ -1229,7 +1373,7 @@ function bind(){
   $("artistPickPrev").addEventListener("click",()=>{state.artistPickPage=Math.max(0,state.artistPickPage-1);initArtistPicks();});
   $("artistPickNext").addEventListener("click",()=>{state.artistPickPage++;initArtistPicks();});
   $("startRadio").addEventListener("click",()=>{launchRadio();setAtlasMessage("Live radio is ready. Choose a station and press Play when you're ready.",true);});
-  $("refreshTrending").addEventListener("click",()=>loadTrending(state.trend));
+  $("refreshTrending").addEventListener("click",()=>loadTrending(state.queuedTrend??state.trend));
   $("loadMoreTracks").addEventListener("click",()=>loadTrending(state.trend,true));
   document.querySelectorAll("[data-trend]").forEach(button=>button.addEventListener("click",()=>loadTrending(button.dataset.trend)));
   document.querySelectorAll("[data-atlas-action]").forEach(button=>button.addEventListener("click",()=>act(button.dataset.atlasAction)));
@@ -1329,6 +1473,7 @@ function bind(){
   document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeProjectMenu();closeAtlas();$("moodMenu").open=false;}});
 }
 function tuneRadioLabels(){
+  radio("rolRadioPanel")?.setAttribute("aria-label","RO’Lyfe Live Radio");
   const title=document.querySelector(".rol-radio-title");if(title)title.textContent="🎧 RO’Lyfe Music Stations";
   const subtitle=document.querySelector(".rol-radio-sub");if(subtitle)subtitle.textContent="Island stations, Hip-Hop, R&B and more · Save favorites & listen while you play";
 }
