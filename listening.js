@@ -50,30 +50,307 @@ function openLinkSearch(type,name,artist){
 function lyricsSearchLink(name,artist){
   return "https://genius.com/search?q="+encodeURIComponent([name,artist].filter(Boolean).join(" "));
 }
+const ATLAS_LANGUAGES=[
+  [
+    "en-US",
+    "English (United States)",
+    "Hello, I’m Atlas, your RO’Lyfe listening guide."
+  ],
+  [
+    "en-GB",
+    "English (United Kingdom)",
+    "Hello, I’m Atlas, your RO’Lyfe listening guide."
+  ],
+  [
+    "en-CA",
+    "English (Canada)",
+    "Hello, I’m Atlas, your RO’Lyfe listening guide."
+  ],
+  [
+    "en-AU",
+    "English (Australia)",
+    "Hello, I’m Atlas, your RO’Lyfe listening guide."
+  ],
+  [
+    "ht-HT",
+    "Kreyòl Ayisyen · Haitian Creole",
+    "Bonjou, mwen se Atlas, gid ou pou koute sou RO’Lyfe."
+  ],
+  [
+    "fr-FR",
+    "Français · French (France)",
+    "Bonjour, je suis Atlas, votre guide d’écoute RO’Lyfe."
+  ],
+  [
+    "fr-CA",
+    "Français · French (Canada)",
+    "Bonjour, je suis Atlas, votre guide d’écoute RO’Lyfe."
+  ],
+  [
+    "es-US",
+    "Español · Spanish (United States)",
+    "Hola, soy Atlas, tu guía de escucha de RO’Lyfe."
+  ],
+  [
+    "es-MX",
+    "Español · Spanish (Mexico)",
+    "Hola, soy Atlas, tu guía de escucha de RO’Lyfe."
+  ],
+  [
+    "es-ES",
+    "Español · Spanish (Spain)",
+    "Hola, soy Atlas, tu guía de escucha de RO’Lyfe."
+  ],
+  [
+    "pt-BR",
+    "Português · Portuguese (Brazil)",
+    "Olá, sou Atlas, seu guia de áudio da RO’Lyfe."
+  ],
+  [
+    "pt-PT",
+    "Português · Portuguese (Portugal)",
+    "Olá, sou Atlas, o seu guia de áudio da RO’Lyfe."
+  ],
+  [
+    "it-IT",
+    "Italiano · Italian",
+    "Ciao, sono Atlas, la tua guida all’ascolto di RO’Lyfe."
+  ],
+  [
+    "de-DE",
+    "Deutsch · German",
+    "Hallo, ich bin Atlas, dein RO’Lyfe Hörbegleiter."
+  ],
+  [
+    "nl-NL",
+    "Nederlands · Dutch",
+    "Hallo, ik ben Atlas, je RO’Lyfe luistergids."
+  ],
+  [
+    "sv-SE",
+    "Svenska · Swedish",
+    "Hej, jag är Atlas, din lyssningsguide för RO’Lyfe."
+  ],
+  [
+    "nb-NO",
+    "Norsk · Norwegian",
+    "Hei, jeg er Atlas, lytteguiden din for RO’Lyfe."
+  ],
+  [
+    "da-DK",
+    "Dansk · Danish",
+    "Hej, jeg er Atlas, din lytteguide til RO’Lyfe."
+  ],
+  [
+    "fi-FI",
+    "Suomi · Finnish",
+    "Hei, olen Atlas, RO’Lyfen kuunteluoppaasi."
+  ],
+  [
+    "pl-PL",
+    "Polski · Polish",
+    "Cześć, jestem Atlas, twój przewodnik po RO’Lyfe."
+  ],
+  [
+    "ru-RU",
+    "Русский · Russian",
+    "Привет, я Атлас, твой проводник в RO’Lyfe."
+  ],
+  [
+    "uk-UA",
+    "Українська · Ukrainian",
+    "Привіт, я Атлас, твій гід у RO’Lyfe."
+  ],
+  [
+    "el-GR",
+    "Ελληνικά · Greek",
+    "Γεια σας, είμαι ο Atlas, ο οδηγός σας στο RO’Lyfe."
+  ],
+  [
+    "tr-TR",
+    "Türkçe · Turkish",
+    "Merhaba, ben Atlas, RO’Lyfe dinleme rehberiniz."
+  ],
+  [
+    "ar-SA",
+    "العربية · Arabic (Saudi Arabia)",
+    "مرحباً، أنا أطلس، دليلك للاستماع في RO’Lyfe."
+  ],
+  [
+    "ar-EG",
+    "العربية · Arabic (Egypt)",
+    "مرحباً، أنا أطلس، دليلك للاستماع في RO’Lyfe."
+  ],
+  [
+    "he-IL",
+    "עברית · Hebrew",
+    "שלום, אני אטלס, מדריך ההאזנה שלך ב־RO’Lyfe."
+  ],
+  [
+    "hi-IN",
+    "हिन्दी · Hindi",
+    "नमस्ते, मैं एटलस हूँ, RO’Lyfe पर आपका सुनने का साथी।"
+  ],
+  [
+    "bn-BD",
+    "বাংলা · Bengali",
+    "নমস্কার, আমি অ্যাটলাস, RO’Lyfe-এ আপনার শ্রবণসঙ্গী।"
+  ],
+  [
+    "ur-PK",
+    "اردو · Urdu",
+    "السلام علیکم، میں اٹلس ہوں، RO’Lyfe میں آپ کا ساتھی۔"
+  ],
+  [
+    "pa-IN",
+    "ਪੰਜਾਬੀ · Punjabi",
+    "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ ਐਟਲਸ ਹਾਂ, RO’Lyfe ਦਾ ਤੁਹਾਡਾ ਸਾਥੀ।"
+  ],
+  [
+    "ta-IN",
+    "தமிழ் · Tamil",
+    "வணக்கம், நான் அட்லஸ், RO’Lyfe இல் உங்கள் கேட்கும் வழிகாட்டி."
+  ],
+  [
+    "te-IN",
+    "తెలుగు · Telugu",
+    "నమస్కారం, నేను అట్లాస్, RO’Lyfe లో మీ వినికిడి మార్గదర్శిని."
+  ],
+  [
+    "zh-CN",
+    "普通话 · Mandarin (Mainland China)",
+    "你好，我是阿特拉斯，你的 RO’Lyfe 收听向导。"
+  ],
+  [
+    "zh-TW",
+    "國語 · Mandarin (Taiwan)",
+    "你好，我是阿特拉斯，你的 RO’Lyfe 收聽嚮導。"
+  ],
+  [
+    "yue-HK",
+    "廣東話 · Cantonese (Hong Kong)",
+    "你好，我係 Atlas，你嘅 RO’Lyfe 收聽嚮導。"
+  ],
+  [
+    "ja-JP",
+    "日本語 · Japanese",
+    "こんにちは、RO’Lyfeのリスニングガイド、アトラスです。"
+  ],
+  [
+    "ko-KR",
+    "한국어 · Korean",
+    "안녕하세요, RO’Lyfe의 청취 가이드 아틀라스입니다."
+  ],
+  [
+    "vi-VN",
+    "Tiếng Việt · Vietnamese",
+    "Xin chào, tôi là Atlas, hướng dẫn viên nghe của bạn trên RO’Lyfe."
+  ],
+  [
+    "th-TH",
+    "ไทย · Thai",
+    "สวัสดี ฉันคือแอตลาส ผู้ช่วยการฟังของคุณใน RO’Lyfe"
+  ],
+  [
+    "id-ID",
+    "Bahasa Indonesia · Indonesian",
+    "Halo, saya Atlas, panduan mendengarkan Anda di RO’Lyfe."
+  ],
+  [
+    "ms-MY",
+    "Bahasa Melayu · Malay",
+    "Hai, saya Atlas, panduan pendengaran anda di RO’Lyfe."
+  ],
+  [
+    "fil-PH",
+    "Filipino · Tagalog",
+    "Kumusta, ako si Atlas, ang gabay mo sa pakikinig sa RO’Lyfe."
+  ],
+  [
+    "sw-KE",
+    "Kiswahili · Swahili",
+    "Habari, mimi ni Atlas, mwongozo wako wa kusikiliza kwenye RO’Lyfe."
+  ],
+  [
+    "yo-NG",
+    "Yorùbá · Yoruba",
+    "Ẹ káàbọ̀, èmi ni Atlas, olùtọ́sọ́nà rẹ lórí RO’Lyfe."
+  ],
+  [
+    "am-ET",
+    "አማርኛ · Amharic",
+    "ሰላም፣ እኔ አትላስ ነኝ፣ በ RO’Lyfe የእርስዎ መመሪያ።"
+  ],
+  [
+    "af-ZA",
+    "Afrikaans",
+    "Hallo, ek is Atlas, jou RO’Lyfe-luistergids."
+  ]
+];
+function canonicalVoiceLanguage(value){
+  const lang=String(value||"en-US").replace(/_/g,"-").trim();
+  try{return Intl.getCanonicalLocales(lang)[0]||"en-US";}catch(_){return /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(lang)?lang:"en-US";}
+}
+function atlasLanguageEntry(value){
+  const lang=canonicalVoiceLanguage(value);
+  return ATLAS_LANGUAGES.find(row=>row[0].toLowerCase()===lang.toLowerCase())||
+    ATLAS_LANGUAGES.find(row=>row[0].split("-")[0]===lang.split("-")[0]);
+}
+function languageDisplayName(lang){
+  const exact=ATLAS_LANGUAGES.find(row=>row[0].toLowerCase()===String(lang).toLowerCase());
+  if(exact)return exact[1];
+  try{return new Intl.DisplayNames(["en"],{type:"language"}).of(lang)||lang;}catch(_){return lang;}
+}
+function voiceSample(lang){
+  return atlasLanguageEntry(lang)?.[2]||"Hello, I’m Atlas, your RO’Lyfe listening guide.";
+}
+function bestDeviceVoice(voices,lang){
+  const target=canonicalVoiceLanguage(lang).toLowerCase();
+  const base=target.split("-")[0];
+  const exact=voices.filter(v=>canonicalVoiceLanguage(v.lang).toLowerCase()===target);
+  // Do not substitute Mandarin for Cantonese or switch Chinese writing/region variants.
+  const related=base==="zh"||base==="yue"?[]:voices.filter(v=>canonicalVoiceLanguage(v.lang).toLowerCase().split("-")[0]===base);
+  const candidates=exact.length?exact:related;
+  return candidates.find(v=>/natural|enhanced|premium|google/i.test(v.name))||candidates[0]||null;
+}
 function readVoices(){
-  if(!("speechSynthesis" in window))return;
-  const voices=window.speechSynthesis.getVoices()||[];
+  const synthesizer=window.speechSynthesis;
+  const voices=synthesizer?.getVoices?.()||[];
   const select=$("atlasLanguage");
+  const current=canonicalVoiceLanguage(state.voiceLanguage);
+  const entries=new Map(ATLAS_LANGUAGES.map(row=>[row[0],row[1]]));
+  voices.forEach(v=>{
+    if(!v.lang)return;
+    const language=canonicalVoiceLanguage(v.lang);
+    if(!entries.has(language))entries.set(language,languageDisplayName(language)+" · "+language);
+  });
+  if(!entries.has(current))entries.set(current,languageDisplayName(current)+" · "+current);
+  state.voiceLanguage=current;
+  state.preferredVoice=bestDeviceVoice(voices,current);
   if(select){
-    const current=state.voiceLanguage||"en-US";
-    const langs=[...new Set(voices.map(v=>v.lang).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-    if(langs.length){
-      const labels=langs.map(lang=>{
-        const voice=voices.find(v=>v.lang===lang);
-        const languageName=(typeof Intl!=="undefined"&&Intl.DisplayNames)?new Intl.DisplayNames(["en"],{type:"language"}).of(lang.split("-")[0]):lang;
-        return {lang,label:(languageName||lang)+" · "+lang,voice:voice?.name||""};
-      });
-      select.innerHTML=labels.map(item=>'<option value="'+safe(item.lang)+'">'+safe(item.label)+'</option>').join("");
-      if(langs.includes(current))select.value=current;
-      else if(langs.includes("en-US"))select.value="en-US";
-      state.voiceLanguage=select.value;
+    const installed=[],extra=[];
+    for(const [lang,label] of entries){
+      const match=bestDeviceVoice(voices,lang);
+      const option='<option value="'+safe(lang)+'">'+safe(label)+'</option>';
+      (match?installed:extra).push(option);
     }
+    select.innerHTML=(installed.length?'<optgroup label="Device voices available">'+installed.join("")+"</optgroup>":"")+
+      (extra.length?'<optgroup label="More languages · voice may require installation">'+extra.join("")+"</optgroup>":"");
+    select.value=current;
   }
-  const chosen=voices.filter(v=>v.lang===state.voiceLanguage);
-  state.preferredVoice=chosen.find(v=>/natural|enhanced|premium|google/i.test(v.name))||chosen[0]||voices[0]||null;
+  const support=$("atlasVoiceSupport");
+  if(support){
+    if(!synthesizer)support.textContent="Speech output is unavailable in this browser. Language remains selected for text chat and supported microphone input.";
+    else if(state.preferredVoice){
+      const actual=canonicalVoiceLanguage(state.preferredVoice.lang);
+      support.textContent=actual.toLowerCase()===current.toLowerCase()
+        ?"Device voice available: "+state.preferredVoice.name+"."
+        :"Using a matching-language device voice ("+actual+"). The exact accent is not installed.";
+    }else support.textContent="Voice not confirmed on this device. Install a matching system voice if speech is unavailable. Text chat can still use this language.";
+  }
+  return voices;
 }
 if("speechSynthesis" in window){
-  readVoices();
   window.speechSynthesis.addEventListener?.("voiceschanged",readVoices);
 }
 function setVoiceStatus(text){if($("voiceStatus"))$("voiceStatus").textContent=text;}
@@ -82,7 +359,11 @@ function say(text){
   if(!state.aiEnabled)return;
   if(!("speechSynthesis" in window)){setVoiceStatus("Speech voice unavailable on this browser.");return;}
   try{
-    readVoices();
+    const installed=readVoices();
+    if(installed.length&&!state.preferredVoice){
+      setVoiceStatus("Matching speech voice is not installed on this device.");
+      return;
+    }
     window.speechSynthesis.cancel();
     const utterance=new SpeechSynthesisUtterance(text);
     utterance.lang=state.preferredVoice?.lang||state.voiceLanguage||"en-US";
@@ -92,7 +373,7 @@ function say(text){
     utterance.volume=Math.max(0,Math.min(1,state.voiceVolume/100));
     utterance.onstart=()=>setVoiceStatus("Atlas is speaking…");
     utterance.onend=()=>setVoiceStatus("Ready when you are");
-    utterance.onerror=()=>setVoiceStatus("Tap Speak to hear Atlas");
+    utterance.onerror=()=>setVoiceStatus("Voice unavailable. Check your device's speech voices or choose another language.");
     window.speechSynthesis.speak(utterance);
   }catch(_){setVoiceStatus("Tap Speak to hear Atlas");}
 }
@@ -182,51 +463,74 @@ function launchRadio(genre){
   return !!radio("rolRadioPanel")?.classList.contains("open");
 }
 // Deterministic, device-local radio controls, independent of the online AI service.
-function localRadioReply(raw){
-  const original=String(raw||"").trim();
-  const normalized=original.toLowerCase().replace(/[!?.,]+$/g,"").trim()
+const ATLAS_RADIO_MESSAGES={"en":["The radio panel isn't ready yet. Try the Radio button and ask me again.","I can open radio, choose a genre, go to the next or previous station, pause or resume, tell you the current station, and save a station. Try “open reggae radio” or “next station”. These radio controls work without online AI.","No radio station is selected yet. Ask me to open radio and choose your sound.","The selected station is {name}. The radio player is active.","The selected station is {name}. The radio is not currently playing.","Requested the next station. Give the player a moment to connect.","Requested the previous station. Give the player a moment to connect.","Radio playback is already paused or no station is playing.","Radio paused. Ask me to resume when you're ready.","The radio player is already active.","Requested radio playback. If your browser asks for another tap, press Play in Music Stations.","Choose a radio station first. Then I can save it on this device.","That station is already saved on this device.","Station saved on this device.","I requested the save. Check Saved Stations for confirmation.","Music Stations is open. Pick a station or ask me for a genre.","Music Stations is open, but that genre isn't available in the current radio player. Pick one of the listed genres.","Music Stations is set to {name}. Choose a station and press Play when ready."],"ht":["Radyo a poko pare. Peze bouton Radio a epi mande m ankò.","Mwen ka ouvri radyo a, chwazi yon estil, pase nan estasyon apre oswa anvan an, mete l sou poz, rekòmanse l epi sove yon estasyon. Eseye “louvri radyo reggae” oswa “pwochen estasyon”. Kòmand sa yo mache san AI sou entènèt.","Ou poko chwazi yon estasyon. Mande m ouvri radyo a epi chwazi mizik ou renmen.","Estasyon ou chwazi a se {name}. Radyo a ap jwe.","Estasyon ou chwazi a se {name}. Radyo a pa ap jwe kounye a.","Mwen mande pwochen estasyon an. Tann yon ti moman pou li konekte.","Mwen mande estasyon anvan an. Tann yon ti moman pou li konekte.","Radyo a deja sou poz oswa pa gen estasyon k ap jwe.","Radyo a sou poz. Mande m rekòmanse l lè ou pare.","Radyo a deja ap jwe.","Mwen mande pou radyo a jwe. Si navigatè a mande w peze ankò, peze Play nan Music Stations.","Chwazi yon estasyon anvan. Apre sa mwen ka sove l sou aparèy sa a.","Estasyon sa a deja sove sou aparèy sa a.","Estasyon an sove sou aparèy sa a.","Mwen mande pou sove estasyon an. Tcheke Saved Stations pou konfime.","Music Stations ouvri. Chwazi yon estasyon oswa mande m yon estil mizik.","Music Stations ouvri, men estil sa a pa disponib. Chwazi youn nan estil ki nan lis la.","Music Stations sou {name}. Chwazi yon estasyon epi peze Play lè ou pare."],"fr":["Le panneau radio n’est pas prêt. Appuyez sur Radio et redemandez-moi.","Je peux ouvrir la radio, choisir un genre, passer à la station suivante ou précédente, mettre en pause, reprendre et enregistrer une station. Essayez « ouvre la radio reggae » ou « station suivante ». Ces commandes fonctionnent sans IA en ligne.","Aucune station n’est sélectionnée. Demandez-moi d’ouvrir la radio et choisissez votre style.","La station sélectionnée est {name}. La radio est en cours de lecture.","La station sélectionnée est {name}. La radio n’est pas en cours de lecture.","J’ai demandé la station suivante. Laissez le lecteur se connecter.","J’ai demandé la station précédente. Laissez le lecteur se connecter.","La radio est déjà en pause ou aucune station ne joue.","La radio est en pause. Demandez-moi de reprendre lorsque vous êtes prêt.","La radio est déjà en cours de lecture.","J’ai demandé la lecture. Si le navigateur vous le demande, appuyez sur Play dans Music Stations.","Choisissez d’abord une station. Je pourrai ensuite l’enregistrer sur cet appareil.","Cette station est déjà enregistrée sur cet appareil.","Station enregistrée sur cet appareil.","J’ai demandé l’enregistrement. Vérifiez Saved Stations pour confirmer.","Music Stations est ouvert. Choisissez une station ou demandez-moi un genre.","Music Stations est ouvert, mais ce genre n’est pas disponible. Choisissez un genre de la liste.","Music Stations est réglé sur {name}. Choisissez une station puis appuyez sur Play."],"es":["El panel de radio aún no está listo. Pulsa Radio y vuelve a preguntarme.","Puedo abrir la radio, elegir un género, pasar a la estación siguiente o anterior, pausar, reanudar y guardar una estación. Prueba «abre la radio reggae» o «siguiente estación». Estos controles funcionan sin IA en línea.","Aún no hay una estación seleccionada. Pídeme que abra la radio y elige tu música.","La estación seleccionada es {name}. La radio está reproduciendo.","La estación seleccionada es {name}. La radio no está reproduciendo ahora.","He solicitado la siguiente estación. Dale un momento al reproductor para conectarse.","He solicitado la estación anterior. Dale un momento al reproductor para conectarse.","La radio ya está en pausa o no hay ninguna estación reproduciéndose.","Radio en pausa. Pídeme que la reanude cuando quieras.","La radio ya está reproduciendo.","He solicitado la reproducción. Si tu navegador lo requiere, pulsa Play en Music Stations.","Elige primero una estación. Después puedo guardarla en este dispositivo.","Esa estación ya está guardada en este dispositivo.","Estación guardada en este dispositivo.","He solicitado que se guarde. Consulta Saved Stations para confirmarlo.","Music Stations está abierto. Elige una estación o pídeme un género.","Music Stations está abierto, pero ese género no está disponible. Elige uno de la lista.","Music Stations está configurado en {name}. Elige una estación y pulsa Play."],"pt":["O painel da rádio ainda não está pronto. Toque em Radio e pergunte novamente.","Posso abrir a rádio, escolher um gênero, passar para a estação seguinte ou anterior, pausar, retomar e salvar uma estação. Experimente «abra a rádio reggae» ou «próxima estação». Esses controles funcionam sem IA online.","Nenhuma estação foi selecionada. Peça para abrir a rádio e escolha seu estilo.","A estação selecionada é {name}. A rádio está tocando.","A estação selecionada é {name}. A rádio não está tocando agora.","Solicitei a próxima estação. Aguarde um momento para conectar.","Solicitei a estação anterior. Aguarde um momento para conectar.","A rádio já está pausada ou nenhuma estação está tocando.","Rádio pausada. Peça para retomar quando estiver pronto.","A rádio já está tocando.","Solicitei a reprodução. Se o navegador pedir, toque em Play em Music Stations.","Escolha uma estação primeiro. Depois posso salvá-la neste dispositivo.","Essa estação já está salva neste dispositivo.","Estação salva neste dispositivo.","Solicitei o salvamento. Verifique Saved Stations para confirmar.","Music Stations está aberto. Escolha uma estação ou peça um gênero.","Music Stations está aberto, mas esse gênero não está disponível. Escolha um da lista.","Music Stations está configurado para {name}. Escolha uma estação e toque em Play."]};
+const ATLAS_RADIO_PHRASES={"ht":{"help":["bonjou","alo","ede m","ed","sa ou ka fe","koman pou mwen itilize radyo"],"open radio":["louvri radyo","ouvri radyo","montre m radyo"],"next station":["pwochen estasyon","lot estasyon","estasyon apre"],"previous station":["estasyon anvan","estasyon anvan an"],"pause radio":["poz radyo","mete radyo sou poz","pran poz","sispann radyo"],"resume radio":["reprann radyo","rekomanse radyo","jwe radyo"],"save station":["sove estasyon","sove estasyon an","sove estasyon sa a"],"current station":["ki estasyon","ki estasyon kap jwe","ki estasyon k ap jwe"]},"fr":{"help":["bonjour","salut","aide","aide moi","que peux tu faire","comment utiliser la radio"],"open radio":["ouvre la radio","ouvrir la radio","ouvrez la radio","montre la radio"],"next station":["station suivante","la station suivante","prochaine station","passe a la station suivante"],"previous station":["station precedente","la station precedente","reviens a la station precedente"],"pause radio":["pause","pause radio","mets la radio en pause","mettre la radio en pause","arrete la radio"],"resume radio":["reprends la radio","reprendre la radio","joue la radio","relance la radio"],"save station":["enregistre la station","enregistre cette station","sauvegarde la station","sauvegarde cette station"],"current station":["quelle station","station actuelle","quelle station joue"]},"es":{"help":["hola","buenos dias","ayuda","ayudame","que puedes hacer","como uso la radio"],"open radio":["abre la radio","abrir la radio","muestra la radio"],"next station":["siguiente estacion","estacion siguiente","proxima estacion"],"previous station":["estacion anterior","anterior estacion"],"pause radio":["pausa","pausa la radio","pausar la radio","deten la radio"],"resume radio":["reanuda la radio","reanudar la radio","reproduce la radio","pon la radio"],"save station":["guarda la estacion","guarda esta estacion","guardar estacion"],"current station":["que estacion","estacion actual","que estacion esta sonando"]},"pt":{"help":["ola","oi","ajuda","ajude me","o que voce pode fazer","como uso a radio"],"open radio":["abra o radio","abra a radio","abrir o radio","abrir a radio","mostre a radio"],"next station":["proxima estacao","estacao seguinte"],"previous station":["estacao anterior"],"pause radio":["pausa","pause o radio","pause a radio","pausar o radio","pare a radio"],"resume radio":["retome o radio","retome a radio","reproduza a radio","toque a radio"],"save station":["salve a estacao","salve esta estacao","guardar estacao"],"current station":["qual estacao","estacao atual","qual estacao esta tocando"]}};
+function radioReplyText(index,name=""){
+  const lang=(state.voiceLanguage||"en-US").split("-")[0];
+  const lines=ATLAS_RADIO_MESSAGES[lang]||ATLAS_RADIO_MESSAGES.en;
+  return lines[index].replace("{name}",String(name));
+}
+function normalizeLocalRadioRequest(raw){
+  const normalized=String(raw||"").trim().toLowerCase().replace(/[!?.,]+$/g,"").trim()
     .replace(/^(?:hey\s+)?atlas[,:]?\s+/,"").replace(/^(?:please\s+|(?:can|could|would)\s+you\s+)/,"").replace(/\s+please$/,"").trim();
-  const unavailable="The radio panel isn't ready yet. Try the Radio button and ask me again.";
-  const guide="I can open radio, choose a genre, go to the next or previous station, pause or resume, tell you the current station, and save a station. Try “open reggae radio” or “next station”. These radio controls work without online AI.";
+  const lang=(state.voiceLanguage||"en-US").split("-")[0];
+  const phrases=ATLAS_RADIO_PHRASES[lang];
+  if(!phrases)return normalized;
+  const plain=normalized.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/^[¿¡]/,"").replace(/[’'-]/g," ").replace(/\s+/g," ").trim();
+  for(const [command,options] of Object.entries(phrases))if(options.includes(plain))return command;
+  const genrePattern={
+    ht:/^(?:louvri|ouvri|jwe|chache|chwazi)\s+(?:radyo\s+)?(.+?)(?:\s+radyo)?$/,
+    fr:/^(?:ouvre|ouvrir|ouvrez|joue|cherche|choisis|ecoute)\s+(?:(?:la radio|une radio|des stations|du|de la|le|la)\s+)?(.+?)(?:\s+radio)?$/,
+    es:/^(?:abre|abrir|pon|busca|reproduce|elige)\s+(?:(?:la radio|una radio|estaciones|el|la)\s+)?(.+?)(?:\s+radio)?$/,
+    pt:/^(?:abra|abrir|toque|procure|escolha)\s+(?:(?:o radio|a radio|uma radio|estacoes|o|a)\s+)?(.+?)(?:\s+radio)?$/
+  }[lang];
+  const genreMatch=plain.match(genrePattern);
+  if(genreMatch&&radioGenre(genreMatch[1]))return "open "+genreMatch[1]+" radio";
+  return normalized;
+}
+function localRadioReply(raw){
+  const normalized=normalizeLocalRadioRequest(raw);
+  const unavailable=radioReplyText(0);
+  const guide=radioReplyText(1);
   const audio=radio("rolRadioAudio");
   if(/^(?:hi|hello|hey)(?: atlas)?$/.test(normalized)||/^(?:help(?: me)?(?: with (?:the )?radio)?|how (?:can you help(?: me)?|do i use (?:the )?radio|can you help me use (?:the )?radio)|what can you do(?: (?:for|with) (?:the )?radio)?|show (?:me )?(?:your )?(?:radio )?commands)$/.test(normalized))return guide;
   if(/^(?:what(?:'s| is) (?:the )?(?:current station|station|radio station|playing|on now)|what station (?:is this|am i listening to)|current station|now playing)$/.test(normalized)){
     const station=radio("rolRadioStation")?.textContent?.trim();
-    if(!station||/choose a station/i.test(station))return "No radio station is selected yet. Ask me to open radio and choose your sound.";
-    return "The selected station is "+station+". "+(audio&&!audio.paused?"The radio player is active.":"The radio is not currently playing.");
+    if(!station||/choose a station/i.test(station))return radioReplyText(2);
+    return radioReplyText(audio&&!audio.paused?3:4,station);
   }
   if(/^(?:next(?: radio)? station|next radio|skip(?: to (?:the )?next station)?|change station|switch (?:to (?:the )?)?next station)$/.test(normalized)){
     if(!launchRadio()||!radio("rolRadioNext"))return unavailable;
     radio("rolRadioNext").click();
-    return "Requested the next station. Give the player a moment to connect.";
+    return radioReplyText(5);
   }
   if(/^(?:previous(?: radio)? station|previous radio|go back(?: one station)?|last station|back a station)$/.test(normalized)){
     if(!launchRadio()||!radio("rolRadioPrevious"))return unavailable;
     radio("rolRadioPrevious").click();
-    return "Requested the previous station. Give the player a moment to connect.";
+    return radioReplyText(6);
   }
   if(/^(?:pause|stop)(?: (?:the )?(?:radio|music|station|playback))?$/.test(normalized)){
-    if(!audio||audio.paused)return "Radio playback is already paused or no station is playing.";
-    audio.pause();updateQuickPlayback();return "Radio paused. Ask me to resume when you're ready.";
+    if(!audio||audio.paused)return radioReplyText(7);
+    audio.pause();updateQuickPlayback();return radioReplyText(8);
   }
   if(/^(?:resume|play|start)(?: (?:the )?(?:radio|music|station|playback))?$/.test(normalized)||normalized==="continue listening"){
     if(!launchRadio())return unavailable;
-    if(audio&&!audio.paused)return "The radio player is already active.";
+    if(audio&&!audio.paused)return radioReplyText(9);
     const play=radio("rolRadioPlay");
     if(!play)return unavailable;
     play.click();
-    return "Requested radio playback. If your browser asks for another tap, press Play in Music Stations.";
+    return radioReplyText(10);
   }
   if(/^(?:save|favorite|favourite|bookmark)(?: (?:this|the|current))? (?:radio )?station$/.test(normalized)){
     if(!launchRadio())return unavailable;
     const button=radio("rolRadioSaveStation");
-    if(!button||button.disabled)return "Choose a radio station first. Then I can save it on this device.";
-    if(button.getAttribute("aria-pressed")==="true")return "That station is already saved on this device.";
+    if(!button||button.disabled)return radioReplyText(11);
+    if(button.getAttribute("aria-pressed")==="true")return radioReplyText(12);
     button.click();syncAtlasStationSaveButton();
-    return button.getAttribute("aria-pressed")==="true"?"Station saved on this device.":"I requested the save. Check Saved Stations for confirmation.";
+    return button.getAttribute("aria-pressed")==="true"?radioReplyText(13):radioReplyText(14);
   }
   if(/^(?:open|show|find|browse|launch)(?: me)? (?:the )?(?:live )?(?:radio|music stations|radio stations|stations)$/.test(normalized)||normalized==="radio"||normalized==="radio stations"){
-    return launchRadio()?"Music Stations is open. Pick a station or ask me for a genre.":unavailable;
+    return launchRadio()?radioReplyText(15):unavailable;
   }
   const genrePhrase=normalized.replace(/^(?:(?:open|show|find|browse|play|select|switch to|listen to|put on)(?: me)?(?: some| the)?\s+)/,"")
     .replace(/\s+(?:radio stations|radio station|stations|radio|music)$/,"").trim();
@@ -234,9 +538,9 @@ function localRadioReply(raw){
   if(genre){
     if(!launchRadio(genre))return unavailable;
     const select=radio("rolRadioGenre");
-    if(select?.value!==genre)return "Music Stations is open, but that genre isn't available in the current radio player. Pick one of the listed genres.";
+    if(select?.value!==genre)return radioReplyText(16);
     const label=select.selectedOptions[0]?.textContent||genrePhrase;
-    return "Music Stations is set to "+label+". Choose a station and press Play when ready.";
+    return radioReplyText(17,label);
   }
   return null;
 }
@@ -765,7 +1069,9 @@ function appendAtlasChat(role,text){
 function getSelectedLanguageName(){
   try{
     const code=state.voiceLanguage||"en-US";
-    return (new Intl.DisplayNames(["en"],{type:"language"}).of(code.split("-")[0])||code)+" ("+code+")";
+    const base=code.split("-")[0];
+    const name=base==="ht"?"Haitian Creole":base==="yue"?"Cantonese":(new Intl.DisplayNames(["en"],{type:"language"}).of(base)||base);
+    return name+" ("+code+")";
   }catch(_){return state.voiceLanguage||"English";}
 }
 function runAtlasAction(action,value=""){
@@ -897,7 +1203,7 @@ function bind(){
   $("atlasDock").addEventListener("click",toggleAtlas);
   $("closeAtlas").addEventListener("click",closeAtlas);
   $("atlasPower").addEventListener("click",()=>setAIEnabled(!state.aiEnabled));
-  $("atlasSpeak").addEventListener("click",()=>say(state.lastSpeech||"Hello there. Welcome to RO’Lyfe Just Listening. I'm Atlas, your listening guide. What would you like to discover today?"));
+  $("atlasSpeak").addEventListener("click",()=>say(state.lastSpeech||voiceSample(state.voiceLanguage)));
   $("atlasTalk").addEventListener("click",beginVoiceInput);
   $("atlasChatForm").addEventListener("submit",event=>{event.preventDefault();sendAtlasMessage($("atlasChatInput").value);});
   $("atlasReadArtist")?.addEventListener("click",()=>askAtlasToRead("Read this artist spotlight to me. Explain the identity, biography, the displayed album/EP count, listeners, plays, popular releases, top tracks and related artists. Clearly distinguish the data providers."));
@@ -906,9 +1212,13 @@ function bind(){
   $("atlasReadDiscovery")?.addEventListener("click",()=>askAtlasToRead("Read the current discovery chart to me. Tell me which chart this is, what tracks and artists are listed, and the page/rank details available."));
   $("atlasReadPodcasts")?.addEventListener("click",()=>askAtlasToRead("Read these podcast search results to me. Tell me the show names, publishers and categories that are actually listed."));
   $("atlasLanguage").addEventListener("change",()=>{
-    state.voiceLanguage=$("atlasLanguage").value;
+    state.voiceLanguage=canonicalVoiceLanguage($("atlasLanguage").value);
     readVoices();
-    setVoiceStatus("Voice set to "+$("atlasLanguage").selectedOptions[0]?.textContent+".");
+    try{window.speechSynthesis?.cancel();}catch(_){}
+    if(state.recognition){try{state.recognition.stop();}catch(_){} state.recognition=null;}
+    state.lastSpeech=voiceSample(state.voiceLanguage);
+    setVoiceStatus("Language selected. Tap Speak to test Atlas’s voice.");
+    try{localStorage.setItem("rolyfeJustListening.atlasLanguage.v1",state.voiceLanguage);}catch(_){} 
   });
   $("atlasVolume").addEventListener("input",()=>{
     state.voiceVolume=Number($("atlasVolume").value);
@@ -918,9 +1228,6 @@ function bind(){
   $("artistCategory").addEventListener("change",()=>{state.artistPickPage=0;initArtistPicks();});
   $("artistPickPrev").addEventListener("click",()=>{state.artistPickPage=Math.max(0,state.artistPickPage-1);initArtistPicks();});
   $("artistPickNext").addEventListener("click",()=>{state.artistPickPage++;initArtistPicks();});
-  $("atlasLanguage").addEventListener("change",()=>{
-    try{localStorage.setItem("rolyfeJustListening.atlasLanguage.v1",state.voiceLanguage);}catch(_){}
-  });
   $("startRadio").addEventListener("click",()=>{launchRadio();setAtlasMessage("Live radio is ready. Choose a station and press Play when you're ready.",true);});
   $("refreshTrending").addEventListener("click",()=>loadTrending(state.trend));
   $("loadMoreTracks").addEventListener("click",()=>loadTrending(state.trend,true));
@@ -1046,7 +1353,7 @@ function init(){
       const stored=Number(savedVolume);
       if(Number.isFinite(stored)&&stored>=0&&stored<=100)state.voiceVolume=stored;
     }
-    state.voiceLanguage=localStorage.getItem("rolyfeJustListening.atlasLanguage.v1")||"en-US";
+    state.voiceLanguage=canonicalVoiceLanguage(localStorage.getItem("rolyfeJustListening.atlasLanguage.v1")||"en-US");
   }catch(_){}
   readVoices();
   bind();renderSaved();renderArtistPicks();
