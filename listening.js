@@ -468,6 +468,13 @@ function launchRadio(genre){
 // Deterministic, device-local radio controls, independent of the online AI service.
 const ATLAS_RADIO_MESSAGES={"en":["The radio panel isn't ready yet. Try the Radio button and ask me again.","I can open radio, choose a genre, go to the next or previous station, pause or resume, tell you the current station, and save a station. Try “open reggae radio” or “next station”. These radio controls work without online AI.","No radio station is selected yet. Ask me to open radio and choose your sound.","The selected station is {name}. The radio player is active.","The selected station is {name}. The radio is not currently playing.","Requested the next station. Give the player a moment to connect.","Requested the previous station. Give the player a moment to connect.","Radio playback is already paused or no station is playing.","Radio paused. Ask me to resume when you're ready.","The radio player is already active.","Requested radio playback. If your browser asks for another tap, press Play in Music Stations.","Choose a radio station first. Then I can save it on this device.","That station is already saved on this device.","Station saved on this device.","I requested the save. Check Saved Stations for confirmation.","Music Stations is open. Pick a station or ask me for a genre.","Music Stations is open, but that genre isn't available in the current radio player. Pick one of the listed genres.","Music Stations is set to {name}. Choose a station and press Play when ready."],"ht":["Radyo a poko pare. Peze bouton Radio a epi mande m ankò.","Mwen ka ouvri radyo a, chwazi yon estil, pase nan estasyon apre oswa anvan an, mete l sou poz, rekòmanse l epi sove yon estasyon. Eseye “louvri radyo reggae” oswa “pwochen estasyon”. Kòmand sa yo mache san AI sou entènèt.","Ou poko chwazi yon estasyon. Mande m ouvri radyo a epi chwazi mizik ou renmen.","Estasyon ou chwazi a se {name}. Radyo a ap jwe.","Estasyon ou chwazi a se {name}. Radyo a pa ap jwe kounye a.","Mwen mande pwochen estasyon an. Tann yon ti moman pou li konekte.","Mwen mande estasyon anvan an. Tann yon ti moman pou li konekte.","Radyo a deja sou poz oswa pa gen estasyon k ap jwe.","Radyo a sou poz. Mande m rekòmanse l lè ou pare.","Radyo a deja ap jwe.","Mwen mande pou radyo a jwe. Si navigatè a mande w peze ankò, peze Play nan Music Stations.","Chwazi yon estasyon anvan. Apre sa mwen ka sove l sou aparèy sa a.","Estasyon sa a deja sove sou aparèy sa a.","Estasyon an sove sou aparèy sa a.","Mwen mande pou sove estasyon an. Tcheke Saved Stations pou konfime.","Music Stations ouvri. Chwazi yon estasyon oswa mande m yon estil mizik.","Music Stations ouvri, men estil sa a pa disponib. Chwazi youn nan estil ki nan lis la.","Music Stations sou {name}. Chwazi yon estasyon epi peze Play lè ou pare."],"fr":["Le panneau radio n’est pas prêt. Appuyez sur Radio et redemandez-moi.","Je peux ouvrir la radio, choisir un genre, passer à la station suivante ou précédente, mettre en pause, reprendre et enregistrer une station. Essayez « ouvre la radio reggae » ou « station suivante ». Ces commandes fonctionnent sans IA en ligne.","Aucune station n’est sélectionnée. Demandez-moi d’ouvrir la radio et choisissez votre style.","La station sélectionnée est {name}. La radio est en cours de lecture.","La station sélectionnée est {name}. La radio n’est pas en cours de lecture.","J’ai demandé la station suivante. Laissez le lecteur se connecter.","J’ai demandé la station précédente. Laissez le lecteur se connecter.","La radio est déjà en pause ou aucune station ne joue.","La radio est en pause. Demandez-moi de reprendre lorsque vous êtes prêt.","La radio est déjà en cours de lecture.","J’ai demandé la lecture. Si le navigateur vous le demande, appuyez sur Play dans Music Stations.","Choisissez d’abord une station. Je pourrai ensuite l’enregistrer sur cet appareil.","Cette station est déjà enregistrée sur cet appareil.","Station enregistrée sur cet appareil.","J’ai demandé l’enregistrement. Vérifiez Saved Stations pour confirmer.","Music Stations est ouvert. Choisissez une station ou demandez-moi un genre.","Music Stations est ouvert, mais ce genre n’est pas disponible. Choisissez un genre de la liste.","Music Stations est réglé sur {name}. Choisissez une station puis appuyez sur Play."],"es":["El panel de radio aún no está listo. Pulsa Radio y vuelve a preguntarme.","Puedo abrir la radio, elegir un género, pasar a la estación siguiente o anterior, pausar, reanudar y guardar una estación. Prueba «abre la radio reggae» o «siguiente estación». Estos controles funcionan sin IA en línea.","Aún no hay una estación seleccionada. Pídeme que abra la radio y elige tu música.","La estación seleccionada es {name}. La radio está reproduciendo.","La estación seleccionada es {name}. La radio no está reproduciendo ahora.","He solicitado la siguiente estación. Dale un momento al reproductor para conectarse.","He solicitado la estación anterior. Dale un momento al reproductor para conectarse.","La radio ya está en pausa o no hay ninguna estación reproduciéndose.","Radio en pausa. Pídeme que la reanude cuando quieras.","La radio ya está reproduciendo.","He solicitado la reproducción. Si tu navegador lo requiere, pulsa Play en Music Stations.","Elige primero una estación. Después puedo guardarla en este dispositivo.","Esa estación ya está guardada en este dispositivo.","Estación guardada en este dispositivo.","He solicitado que se guarde. Consulta Saved Stations para confirmarlo.","Music Stations está abierto. Elige una estación o pídeme un género.","Music Stations está abierto, pero ese género no está disponible. Elige uno de la lista.","Music Stations está configurado en {name}. Elige una estación y pulsa Play."],"pt":["O painel da rádio ainda não está pronto. Toque em Radio e pergunte novamente.","Posso abrir a rádio, escolher um gênero, passar para a estação seguinte ou anterior, pausar, retomar e salvar uma estação. Experimente «abra a rádio reggae» ou «próxima estação». Esses controles funcionam sem IA online.","Nenhuma estação foi selecionada. Peça para abrir a rádio e escolha seu estilo.","A estação selecionada é {name}. A rádio está tocando.","A estação selecionada é {name}. A rádio não está tocando agora.","Solicitei a próxima estação. Aguarde um momento para conectar.","Solicitei a estação anterior. Aguarde um momento para conectar.","A rádio já está pausada ou nenhuma estação está tocando.","Rádio pausada. Peça para retomar quando estiver pronto.","A rádio já está tocando.","Solicitei a reprodução. Se o navegador pedir, toque em Play em Music Stations.","Escolha uma estação primeiro. Depois posso salvá-la neste dispositivo.","Essa estação já está salva neste dispositivo.","Estação salva neste dispositivo.","Solicitei o salvamento. Verifique Saved Stations para confirmar.","Music Stations está aberto. Escolha uma estação ou peça um gênero.","Music Stations está aberto, mas esse gênero não está disponível. Escolha um da lista.","Music Stations está configurado para {name}. Escolha uma estação e toque em Play."]};
 const ATLAS_RADIO_PHRASES={"ht":{"help":["bonjou","alo","ede m","ed","sa ou ka fe","koman pou mwen itilize radyo"],"open radio":["louvri radyo","ouvri radyo","montre m radyo"],"next station":["pwochen estasyon","lot estasyon","estasyon apre"],"previous station":["estasyon anvan","estasyon anvan an"],"pause radio":["poz radyo","mete radyo sou poz","pran poz","sispann radyo"],"resume radio":["reprann radyo","rekomanse radyo","jwe radyo"],"save station":["sove estasyon","sove estasyon an","sove estasyon sa a"],"current station":["ki estasyon","ki estasyon kap jwe","ki estasyon k ap jwe"]},"fr":{"help":["bonjour","salut","aide","aide moi","que peux tu faire","comment utiliser la radio"],"open radio":["ouvre la radio","ouvrir la radio","ouvrez la radio","montre la radio"],"next station":["station suivante","la station suivante","prochaine station","passe a la station suivante"],"previous station":["station precedente","la station precedente","reviens a la station precedente"],"pause radio":["pause","pause radio","mets la radio en pause","mettre la radio en pause","arrete la radio"],"resume radio":["reprends la radio","reprendre la radio","joue la radio","relance la radio"],"save station":["enregistre la station","enregistre cette station","sauvegarde la station","sauvegarde cette station"],"current station":["quelle station","station actuelle","quelle station joue"]},"es":{"help":["hola","buenos dias","ayuda","ayudame","que puedes hacer","como uso la radio"],"open radio":["abre la radio","abrir la radio","muestra la radio"],"next station":["siguiente estacion","estacion siguiente","proxima estacion"],"previous station":["estacion anterior","anterior estacion"],"pause radio":["pausa","pausa la radio","pausar la radio","deten la radio"],"resume radio":["reanuda la radio","reanudar la radio","reproduce la radio","pon la radio"],"save station":["guarda la estacion","guarda esta estacion","guardar estacion"],"current station":["que estacion","estacion actual","que estacion esta sonando"]},"pt":{"help":["ola","oi","ajuda","ajude me","o que voce pode fazer","como uso a radio"],"open radio":["abra o radio","abra a radio","abrir o radio","abrir a radio","mostre a radio"],"next station":["proxima estacao","estacao seguinte"],"previous station":["estacao anterior"],"pause radio":["pausa","pause o radio","pause a radio","pausar o radio","pare a radio"],"resume radio":["retome o radio","retome a radio","reproduza a radio","toque a radio"],"save station":["salve a estacao","salve esta estacao","guardar estacao"],"current station":["qual estacao","estacao atual","qual estacao esta tocando"]}};
+const SHORT_RADIO_PHRASES={
+ ht:{"next station":["pwochen","apre"],"previous station":["anvan","retounen"],"resume radio":["reprann","rekomanse","kontinye"],"pause radio":["poz"],"mute radio":["koupe son radyo"],"unmute radio":["remete son radyo"]},
+ fr:{"next station":["suivant","suivante"],"previous station":["precedent","precedente"],"resume radio":["reprends","reprendre","continuer"],"pause radio":["pause"],"mute radio":["coupe le son"],"unmute radio":["remets le son"]},
+ es:{"next station":["siguiente","proxima"],"previous station":["anterior","previa"],"resume radio":["reanuda","reanudar","continuar"],"pause radio":["pausa"],"mute radio":["silencia la radio"],"unmute radio":["activa el sonido"]},
+ pt:{"next station":["proxima","seguinte"],"previous station":["anterior","voltar"],"resume radio":["retome","retomar","continue"],"pause radio":["pausa"],"mute radio":["silencie a radio"],"unmute radio":["ative o som"]}
+};
+for(const [lang,commands] of Object.entries(SHORT_RADIO_PHRASES))for(const [command,phrases] of Object.entries(commands))ATLAS_RADIO_PHRASES[lang][command]=[...(ATLAS_RADIO_PHRASES[lang][command]||[]),...phrases];
 function radioReplyText(index,name=""){
   const lang=(state.voiceLanguage||"en-US").split("-")[0];
   const lines=ATLAS_RADIO_MESSAGES[lang]||ATLAS_RADIO_MESSAGES.en;
@@ -491,6 +498,89 @@ function normalizeLocalRadioRequest(raw){
   if(genreMatch&&radioGenre(genreMatch[1]))return "open "+genreMatch[1]+" radio";
   return normalized;
 }
+
+const RADIO_EXTRA={
+ en:["The station list is still loading. Try again when the stations appear.","No station is selected to resume. Choose a station or tap Play.","The station is still connecting. Wait a moment before changing playback.","No stations are available in this list. Choose another genre or country.","Radio is muted.","Radio is unmuted."],
+ ht:["Lis estasyon yo ap chaje. Eseye ankò lè yo parèt.","Pa gen estasyon pou rekòmanse. Chwazi yon estasyon oswa peze Play.","Estasyon an ap konekte. Tann yon ti moman anvan ou chanje lekti.","Pa gen estasyon nan lis sa a. Chwazi yon lòt estil oswa peyi.","Son radyo a koupe.","Son radyo a retabli."],
+ fr:["La liste des stations se charge. Réessayez quand elles apparaissent.","Aucune station à reprendre. Choisissez une station ou appuyez sur Play.","La station se connecte. Patientez un instant avant de changer la lecture.","Aucune station dans cette liste. Choisissez un autre genre ou pays.","La radio est en sourdine.","Le son de la radio est rétabli."],
+ es:["La lista de emisoras está cargando. Inténtalo cuando aparezcan.","No hay una emisora para reanudar. Elige una emisora o pulsa Play.","La emisora se está conectando. Espera un momento antes de cambiar la reproducción.","No hay emisoras en esta lista. Elige otro género o país.","La radio está silenciada.","El sonido de la radio está activado."],
+ pt:["A lista de estações está carregando. Tente novamente quando aparecerem.","Não há estação para retomar. Escolha uma estação ou toque em Play.","A estação está conectando. Aguarde um momento antes de alterar a reprodução.","Não há estações nesta lista. Escolha outro gênero ou país.","O rádio está silenciado.","O som do rádio foi restaurado."]
+};
+function radioSpeechLocale(){const lang=String(state.voiceLanguage||"en-US"),base=lang.split("-")[0];return RADIO_EXTRA[base]?lang:"en-US";}
+function radioExtra(index){return (RADIO_EXTRA[String(state.voiceLanguage||"en-US").split("-")[0]]||RADIO_EXTRA.en)[index];}
+function radioTransportState(){
+  const audio=radio("rolRadioAudio"),play=radio("rolRadioPlay"),status=radio("rolRadioStatus")?.textContent?.trim()||"",name=radio("rolRadioStation")?.textContent?.trim()||"";
+  const selected=!!name&&!/choose a station|radio is off/i.test(name);
+  const connecting=/^(?:connecting|reconnecting)\b/i.test(status),loading=/^(?:finding|loading|searching)\b/i.test(status);
+  const playing=!!audio&&!audio.paused&&!audio.ended&&!audio.error&&!connecting;
+  const hasStation=!!audio?.src||selected||/resume/i.test(play?.textContent||"");
+  const rows=Array.from(document.querySelectorAll("#rolRadioList .rol-radio-station"));
+  return {audio,play,status,name,selected,connecting,loading,playing,hasStation,rows};
+}
+function radioTransportReply(action){
+  if(!radio("rolRadioAudio")){launchRadio();if(!radio("rolRadioAudio"))return radioReplyText(0);}
+  let current=radioTransportState();
+  if(action==="toggle")action=current.playing?"pause":current.hasStation?"resume":"play";
+  if(action==="pause"){
+    if(current.connecting)return radioExtra(2);
+    if(!current.playing)return radioReplyText(7);
+    if(!current.play)return radioReplyText(0);
+    current.play.click();updateQuickPlayback();
+    return current.audio.paused?radioReplyText(8):radioExtra(2);
+  }
+  if((action==="resume"||action==="play")&&current.playing)return radioReplyText(9);
+  if(action==="resume"&&!current.hasStation){launchRadio();return radioExtra(1);}
+  if(action==="mute"||action==="unmute"){
+    const mute=radio("rolRadioMute");
+    if(!mute||!current.audio)return radioReplyText(0);
+    const wanted=action==="mute";if(current.audio.muted!==wanted)mute.click();updateQuickPlayback();
+    return radioExtra(current.audio.muted?4:5);
+  }
+  if(current.connecting&&(action==="resume"||action==="play"))return radioExtra(2);
+  if(!radio("rolRadioPanel")?.classList.contains("open"))launchRadio();
+  current=radioTransportState();
+  if(current.loading&&!current.rows.length&&!(action==="resume"&&current.hasStation))return radioExtra(0);
+  if(!current.rows.length&&!current.hasStation&&/no stations|could not|unavailable/i.test(current.status))return radioExtra(3);
+  if(action==="next"||action==="previous"){
+    const button=radio(action==="next"?"rolRadioNext":"rolRadioPrevious");
+    if(!button)return radioReplyText(0);
+    button.click();updateQuickPlayback();
+    return radioReplyText(action==="next"?5:6);
+  }
+  if(action==="resume"||action==="play"){
+    if(!current.play)return radioReplyText(0);
+    current.play.click();updateQuickPlayback();
+    return radioReplyText(10);
+  }
+  return radioReplyText(0);
+}
+// Page-only adapter: native Next on a refreshed page can skip the remembered position.
+// Use the unique displayed station to choose its next neighbor; do not guess ambiguous names.
+function fixNextAfterReload(event){
+  const target=event.target?.closest?.("#rolRadioNext");
+  if(!target)return;
+  const current=radioTransportState(),rows=current.rows;
+  if(!current.selected||!rows.length||rows.some(b=>b.getAttribute("aria-current")==="true"))return;
+  const matches=rows.map((b,i)=>[b,i]).filter(([b])=>b.querySelector("span")?.textContent?.trim()===current.name);
+  if(matches.length!==1)return;
+  const index=matches[0][1],next=rows[(index+1)%rows.length];
+  if(!next)return;
+  event.preventDefault();event.stopImmediatePropagation();next.click();
+}
+function observeRadioTransport(){
+  document.addEventListener("click",fixNextAfterReload,true);
+  const attach=()=>{
+    const status=radio("rolRadioStatus"),title=radio("rolRadioStation"),play=radio("rolRadioPlay");
+    if(!status||!title||!play)return false;
+    const observer=new MutationObserver(updateQuickPlayback);
+    [status,title,play].forEach(el=>observer.observe(el,{childList:true,characterData:true,subtree:true}));
+    updateQuickPlayback();return true;
+  };
+  if(!attach()){
+    const observer=new MutationObserver(()=>{if(attach())observer.disconnect();});
+    observer.observe(document.body,{childList:true,subtree:true});
+  }
+}
 function localRadioReply(raw){
   const normalized=normalizeLocalRadioRequest(raw);
   const unavailable=radioReplyText(0);
@@ -500,30 +590,15 @@ function localRadioReply(raw){
   if(/^(?:what(?:'s| is) (?:the )?(?:current station|station|radio station|playing|on now)|what station (?:is this|am i listening to)|current station|now playing)$/.test(normalized)){
     const station=radio("rolRadioStation")?.textContent?.trim();
     if(!station||/choose a station/i.test(station))return radioReplyText(2);
-    return radioReplyText(audio&&!audio.paused?3:4,station);
+    return radioReplyText(radioTransportState().playing?3:4,station);
   }
-  if(/^(?:next(?: radio)? station|next radio|skip(?: to (?:the )?next station)?|change station|switch (?:to (?:the )?)?next station)$/.test(normalized)){
-    if(!launchRadio()||!radio("rolRadioNext"))return unavailable;
-    radio("rolRadioNext").click();
-    return radioReplyText(5);
-  }
-  if(/^(?:previous(?: radio)? station|previous radio|go back(?: one station)?|last station|back a station)$/.test(normalized)){
-    if(!launchRadio()||!radio("rolRadioPrevious"))return unavailable;
-    radio("rolRadioPrevious").click();
-    return radioReplyText(6);
-  }
-  if(/^(?:pause|stop)(?: (?:the )?(?:radio|music|station|playback))?$/.test(normalized)){
-    if(!audio||audio.paused)return radioReplyText(7);
-    audio.pause();updateQuickPlayback();return radioReplyText(8);
-  }
-  if(/^(?:resume|play|start)(?: (?:the )?(?:radio|music|station|playback))?$/.test(normalized)||normalized==="continue listening"){
-    if(!launchRadio())return unavailable;
-    if(audio&&!audio.paused)return radioReplyText(9);
-    const play=radio("rolRadioPlay");
-    if(!play)return unavailable;
-    play.click();
-    return radioReplyText(10);
-  }
+  if(/^(?:next|next one|go to (?:the )?next station|next(?: radio)? station|next radio|skip(?: to (?:the )?next station)?|change station|switch (?:to (?:the )?)?next station)$/.test(normalized))return radioTransportReply("next");
+  if(/^(?:previous|previous one|go to (?:the )?previous station|prev|back|previous(?: radio)? station|previous radio|go back(?: one station)?|last station|back a station)$/.test(normalized))return radioTransportReply("previous");
+  if(/^(?:pause|stop)(?: (?:the )?(?:radio|music|station|playback))?$/.test(normalized))return radioTransportReply("pause");
+  if(/^(?:resume|continue)(?: (?:the )?(?:radio|music|station|playback|listening))?$/.test(normalized))return radioTransportReply("resume");
+  if(/^(?:play|start)(?: (?:the )?(?:radio|music|station|playback))?$/.test(normalized))return radioTransportReply("play");
+  if(/^(?:mute|silence)(?: (?:the )?radio)?$/.test(normalized))return radioTransportReply("mute");
+  if(/^(?:unmute|restore sound)(?: (?:the )?radio)?$/.test(normalized))return radioTransportReply("unmute");
   if(/^(?:save|favorite|favourite|bookmark)(?: (?:this|the|current))? (?:radio )?station$/.test(normalized)){
     if(!launchRadio())return unavailable;
     const button=radio("rolRadioSaveStation");
@@ -548,30 +623,12 @@ function localRadioReply(raw){
   return null;
 }
 function act(action){
-  if(action==="previous"){
-    const previous=radio("rolRadioPrevious");
-    if(previous){previous.click();setAtlasMessage("Going back to the previous radio station.",true);}
-    else{launchRadio();setAtlasMessage("Your Music Stations panel is ready. Choose a station to start listening.",true);}
-  }else if(action==="pause"){
-    const audio=radio("rolRadioAudio"),play=radio("rolRadioPlay");
-    if(audio&&!audio.paused){
-      audio.pause();
-      setAtlasMessage("Radio paused. Tap Resume whenever you're ready.",true);
-    }else if(audio&&audio.src){
-      audio.play().then(()=>setAtlasMessage("Your station is playing again.",true)).catch(()=>{launchRadio();setAtlasMessage("Tap Play in Music Stations to resume this broadcaster.",true);});
-    }else if(play){
-      play.click();
-      setAtlasMessage("Opening your radio controls. Choose a station if one is not selected yet.",true);
-    }else{
-      launchRadio();setAtlasMessage("Open Music Stations and choose a station to play.",true);
-    }
+  if(["previous","pause","next"].includes(action)){
+    const request=action==="pause"?"toggle":action;
+    const response=radioTransportReply(request);
+    appendAtlasChat("assistant",response);
+    setAtlasMessage(response,true,radioSpeechLocale());
     updateQuickPlayback();
-  }else if(action==="next"){
-    const next=radio("rolRadioNext");
-    if(next){
-      next.click();
-      setAtlasMessage("Moving to the next station in your live radio list. It may take a moment to connect.",true);
-    }else{launchRadio();setAtlasMessage("Your live radio panel is open. Choose a station and press Play to start the music.",true);}
   }else if(action==="save_station"){
     if(!radio("rolRadioPanel")?.classList.contains("open"))launchRadio();
     const saveButton=radio("rolRadioSaveStation");
@@ -622,16 +679,25 @@ function observeAtlasStationSaveButton(){
   mountObserver.observe(document.body,{childList:true,subtree:true});
 }
 function updateQuickPlayback(){
-  const audio=radio("rolRadioAudio"),button=$("quickPauseToggle"),art=document.querySelector(".hero-art");
-  const playing=!!audio&&!audio.paused;
-  const hasStation=!!audio&&!!audio.src;
-  if(button){
-    button.textContent=playing?"Ⅱ Pause":(hasStation?"▶ Resume":"▶ Play");
+  const current=radioTransportState(),playing=current.playing,hasStation=current.hasStation;
+  const label=playing?"Ⅱ Pause":hasStation?"▶ Resume":"▶ Play";
+  if(current.play&&!current.connecting&&!current.loading&&current.play.textContent!==label)current.play.textContent=label;
+  for(const button of [$("quickPauseToggle"),$("atlasPauseToggle")]){
+    if(!button)continue;
+    if(button.textContent!==label)button.textContent=label;
     button.setAttribute("aria-pressed",String(playing));
-    button.setAttribute("aria-label",playing?"Pause radio":"Resume radio");
-    button.title=playing?"Pause the current station":(hasStation?"Resume the current station":"Open radio and choose a station");
+    const aria=playing?"Pause radio":hasStation?"Resume radio":"Play radio";
+    button.setAttribute("aria-label",aria);
+    button.title=playing?"Pause the current station":hasStation?"Resume the current station":"Open radio and choose a station";
   }
-  if(art)art.classList.toggle("is-playing",playing);
+  const readout=$("atlasTransportState");
+  if(readout){
+    const title=current.selected?current.name:"Live radio";
+    const actual=current.status||(playing?"Playing":hasStation?"Paused":"Choose a station.");
+    const value=title+" · "+actual;
+    if(readout.textContent!==value)readout.textContent=value;
+  }
+  const art=document.querySelector(".hero-art");if(art)art.classList.toggle("is-playing",playing);
 }
 function saved(key){return state.saved.some(item=>item.key===key);}
 function persistSaved(){try{localStorage.setItem(SAVED_KEY,JSON.stringify(state.saved));}catch(_){setAtlasMessage("I couldn't save that on this device. Your browser storage may be full or disabled.");}}
@@ -1211,9 +1277,8 @@ function runAtlasAction(action,value=""){
   const v=String(value||"").trim();
   const trendAliases={"hip-hop":"hip-hop","hip hop":"hip-hop","rap":"hip-hop","old school":"old school hip hop","old-school":"old school hip hop","r&b":"r&b","rnb":"r&b","soul":"neo soul","neo-soul":"neo soul","reggae":"reggae","dancehall":"dancehall","afrobeats":"afrobeats","country":"country","soca":"soca","kompa":"kompa","zouk":"kompa","jazz":"jazz","pop":"pop","rock":"rock","electronic":"electronic","latin":"latin"};
   const radioAliases={"hip-hop":"hip-hop","hip hop":"hip-hop","rap":"hip-hop","old school":"old-school-hip-hop","old-school":"old-school-hip-hop","r&b":"rnb","rnb":"rnb","soul":"neo-soul","neo-soul":"neo-soul","reggae":"reggae","dancehall":"dancehall","afrobeats":"afrobeats","country":"country","soca":"soca","kompa":"kompa-zouk","zouk":"kompa-zouk","jazz":"smooth-jazz"};
-  if(action==="next_station"){
-    if(!radio("rolRadioPanel")?.classList.contains("open"))launchRadio();
-    radio("rolRadioNext")?.click();
+  if(["next_station","previous_station","pause_radio","resume_radio","play_radio","mute_radio","unmute_radio"].includes(action)){
+    return radioTransportReply({next_station:"next",previous_station:"previous",pause_radio:"pause",resume_radio:"resume",play_radio:"play",mute_radio:"mute",unmute_radio:"unmute"}[action]);
   }else if(action==="open_radio"){
     launchRadio(radioAliases[v.toLowerCase()]||"");
   }else if(action==="set_genre"){
@@ -1272,7 +1337,7 @@ async function sendAtlasMessage(raw,options={}){
       state.atlasHistory.push({role:"assistant",content:localReply});
       state.atlasHistory=state.atlasHistory.slice(-8);
       appendAtlasChat("assistant",localReply);
-      setAtlasMessage(localReply,true);
+      setAtlasMessage(localReply,true,radioSpeechLocale());
       setVoiceStatus("Radio guide · local controls");
       return;
     }
@@ -1294,6 +1359,7 @@ async function sendAtlasMessage(raw,options={}){
     const action=String(body.action||"none");
     const value=String(body.value||"");
     const executed=runAtlasAction(action,value);
+    if(typeof executed==="string")reply=executed;
     if(action==="save_station"&&!executed)reply="Choose or play a radio station first, and then I'll add it to your Saved Stations shelf.";
     state.atlasHistory.push({role:"assistant",content:reply});
     state.atlasHistory=state.atlasHistory.slice(-8);
@@ -1378,8 +1444,9 @@ function bind(){
   document.querySelectorAll("[data-trend]").forEach(button=>button.addEventListener("click",()=>loadTrending(button.dataset.trend)));
   document.querySelectorAll("[data-atlas-action]").forEach(button=>button.addEventListener("click",()=>act(button.dataset.atlasAction)));
   observeAtlasStationSaveButton();
+  observeRadioTransport();
   // Media events are captured because HTMLMediaElement play/pause events do not bubble.
-  ["play","playing","pause","ended","emptied"].forEach(type=>document.addEventListener(type,updateQuickPlayback,true));
+  ["play","playing","pause","ended","emptied","waiting","error","loadedmetadata"].forEach(type=>document.addEventListener(type,updateQuickPlayback,true));
   updateQuickPlayback();
   $("trendingGrid").addEventListener("click",event=>{
     const preview=event.target.closest("[data-preview-track]");
