@@ -85,7 +85,7 @@ function say(text){
     readVoices();
     window.speechSynthesis.cancel();
     const utterance=new SpeechSynthesisUtterance(text);
-    utterance.lang=state.preferredVoice?.lang||"en-US";
+    utterance.lang=state.preferredVoice?.lang||state.voiceLanguage||"en-US";
     if(state.preferredVoice)utterance.voice=state.preferredVoice;
     utterance.rate=0.96;
     utterance.pitch=1.0;
@@ -149,13 +149,96 @@ function toggleAtlas(){
   openAtlas(!$("atlasPanel").classList.contains("open"));
 }
 function radio(id){return document.getElementById(id);}
+const RADIO_GENRES={
+  "hip-hop":["hip-hop","hip hop","rap"],
+  "old-school-hip-hop":["old-school-hip-hop","old school hip hop","old school hip-hop","old-school hip-hop","old school","old-school"],
+  "rnb":["rnb","r&b","r & b","r and b","rhythm and blues","soul"],
+  "neo-soul":["neo-soul","neo soul"],
+  "reggae":["reggae","roots reggae"],
+  "dancehall":["dancehall","bashment"],
+  "soca":["soca","calypso"],
+  "kompa-zouk":["kompa-zouk","kompa","konpa","compas","zouk"],
+  "afrobeats":["afrobeats","afrobeat"],
+  "smooth-jazz":["smooth-jazz","smooth jazz","jazz"],
+  "caribbean":["caribbean","island","island music"],
+  "lofi":["lofi","lo-fi","chill music"],
+  "trap":["trap"],
+  "drill":["drill","uk drill"],
+  "underground-hip-hop":["underground hip hop","underground-hip-hop","alternative rap"],
+  "country":["country","country music"]
+};
+function radioGenre(value){
+  const v=String(value||"").trim().toLowerCase();
+  for(const [key,aliases] of Object.entries(RADIO_GENRES))if(aliases.includes(v))return key;
+  return "";
+}
 function launchRadio(genre){
   const launch=radio("rolRadioLauncher"),panel=radio("rolRadioPanel");
   if(launch&&(!panel||!panel.classList.contains("open")))launch.click();
-  const select=radio("rolRadioGenre");
-  const map={"hip-hop":"hip-hop","old-school-hip-hop":"old-school-hip-hop","r&b":"rnb","neo-soul":"neo-soul","reggae":"reggae","dancehall":"dancehall","smooth jazz":"smooth-jazz","caribbean":"caribbean","kompa-zouk":"kompa-zouk","afrobeats":"afrobeats","country":"country"};
-  const wanted=map[String(genre||"").toLowerCase()];
-  if(select&&wanted&&select.value!==wanted){select.value=wanted;select.dispatchEvent(new Event("change",{bubbles:true}));}
+  const select=radio("rolRadioGenre"),wanted=radioGenre(genre);
+  if(select&&wanted&&Array.from(select.options).some(option=>option.value===wanted)&&select.value!==wanted){
+    select.value=wanted;select.dispatchEvent(new Event("change",{bubbles:true}));
+  }
+  return !!radio("rolRadioPanel")?.classList.contains("open");
+}
+// Deterministic, device-local radio controls, independent of the online AI service.
+function localRadioReply(raw){
+  const original=String(raw||"").trim();
+  const normalized=original.toLowerCase().replace(/[!?.,]+$/g,"").trim()
+    .replace(/^(?:hey\s+)?atlas[,:]?\s+/,"").replace(/^(?:please\s+|(?:can|could|would)\s+you\s+)/,"").replace(/\s+please$/,"").trim();
+  const unavailable="The radio panel isn't ready yet. Try the Radio button and ask me again.";
+  const guide="I can open radio, choose a genre, go to the next or previous station, pause or resume, tell you the current station, and save a station. Try “open reggae radio” or “next station”. These radio controls work without online AI.";
+  const audio=radio("rolRadioAudio");
+  if(/^(?:hi|hello|hey)(?: atlas)?$/.test(normalized)||/^(?:help(?: me)?(?: with (?:the )?radio)?|how (?:can you help(?: me)?|do i use (?:the )?radio|can you help me use (?:the )?radio)|what can you do(?: (?:for|with) (?:the )?radio)?|show (?:me )?(?:your )?(?:radio )?commands)$/.test(normalized))return guide;
+  if(/^(?:what(?:'s| is) (?:the )?(?:current station|station|radio station|playing|on now)|what station (?:is this|am i listening to)|current station|now playing)$/.test(normalized)){
+    const station=radio("rolRadioStation")?.textContent?.trim();
+    if(!station||/choose a station/i.test(station))return "No radio station is selected yet. Ask me to open radio and choose your sound.";
+    return "The selected station is "+station+". "+(audio&&!audio.paused?"The radio player is active.":"The radio is not currently playing.");
+  }
+  if(/^(?:next(?: radio)? station|next radio|skip(?: to (?:the )?next station)?|change station|switch (?:to (?:the )?)?next station)$/.test(normalized)){
+    if(!launchRadio()||!radio("rolRadioNext"))return unavailable;
+    radio("rolRadioNext").click();
+    return "Requested the next station. Give the player a moment to connect.";
+  }
+  if(/^(?:previous(?: radio)? station|previous radio|go back(?: one station)?|last station|back a station)$/.test(normalized)){
+    if(!launchRadio()||!radio("rolRadioPrevious"))return unavailable;
+    radio("rolRadioPrevious").click();
+    return "Requested the previous station. Give the player a moment to connect.";
+  }
+  if(/^(?:pause|stop)(?: (?:the )?(?:radio|music|station|playback))?$/.test(normalized)){
+    if(!audio||audio.paused)return "Radio playback is already paused or no station is playing.";
+    audio.pause();updateQuickPlayback();return "Radio paused. Ask me to resume when you're ready.";
+  }
+  if(/^(?:resume|play|start)(?: (?:the )?(?:radio|music|station|playback))?$/.test(normalized)||normalized==="continue listening"){
+    if(!launchRadio())return unavailable;
+    if(audio&&!audio.paused)return "The radio player is already active.";
+    const play=radio("rolRadioPlay");
+    if(!play)return unavailable;
+    play.click();
+    return "Requested radio playback. If your browser asks for another tap, press Play in Music Stations.";
+  }
+  if(/^(?:save|favorite|favourite|bookmark)(?: (?:this|the|current))? (?:radio )?station$/.test(normalized)){
+    if(!launchRadio())return unavailable;
+    const button=radio("rolRadioSaveStation");
+    if(!button||button.disabled)return "Choose a radio station first. Then I can save it on this device.";
+    if(button.getAttribute("aria-pressed")==="true")return "That station is already saved on this device.";
+    button.click();syncAtlasStationSaveButton();
+    return button.getAttribute("aria-pressed")==="true"?"Station saved on this device.":"I requested the save. Check Saved Stations for confirmation.";
+  }
+  if(/^(?:open|show|find|browse|launch)(?: me)? (?:the )?(?:live )?(?:radio|music stations|radio stations|stations)$/.test(normalized)||normalized==="radio"||normalized==="radio stations"){
+    return launchRadio()?"Music Stations is open. Pick a station or ask me for a genre.":unavailable;
+  }
+  const genrePhrase=normalized.replace(/^(?:(?:open|show|find|browse|play|select|switch to|listen to|put on)(?: me)?(?: some| the)?\s+)/,"")
+    .replace(/\s+(?:radio stations|radio station|stations|radio|music)$/,"").trim();
+  const genre=radioGenre(genrePhrase);
+  if(genre){
+    if(!launchRadio(genre))return unavailable;
+    const select=radio("rolRadioGenre");
+    if(select?.value!==genre)return "Music Stations is open, but that genre isn't available in the current radio player. Pick one of the listed genres.";
+    const label=select.selectedOptions[0]?.textContent||genrePhrase;
+    return "Music Stations is set to "+label+". Choose a station and press Play when ready.";
+  }
+  return null;
 }
 function act(action){
   if(action==="previous"){
@@ -738,16 +821,29 @@ async function sendAtlasMessage(raw){
   $("atlasSend").disabled=true;
   setVoiceStatus("Atlas is thinking…");
   try{
+    const localReply=localRadioReply(message);
+    if(localReply!==null){
+      state.atlasHistory.push({role:"assistant",content:localReply});
+      state.atlasHistory=state.atlasHistory.slice(-8);
+      appendAtlasChat("assistant",localReply);
+      setAtlasMessage(localReply,true);
+      setVoiceStatus("Radio guide · local controls");
+      return;
+    }
     const response=await fetch(ATLAS_API,{
       method:"POST",
       headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify({messages:state.atlasHistory,language:getSelectedLanguageName(),pageContext:atlasPageContext()})
+      body:JSON.stringify({messages:state.atlasHistory,language:getSelectedLanguageName(),pageContext:atlasPageContext()}),
+      ...(typeof AbortSignal!=="undefined"&&typeof AbortSignal.timeout==="function"?{signal:AbortSignal.timeout(25000)}:{})
     });
     const body=await response.json().catch(()=>({}));
     if(response.status===503&&body.code==="OPENAI_API_KEY_MISSING"){
-      throw new Error("Atlas AI is not connected yet: Supabase is missing the OPENAI_API_KEY secret. Add your OpenAI Platform API key in Supabase → Edge Functions → Secrets for this project, then send your message again. Never paste the key into this chat or the website.");
+      throw new Error("Atlas's online AI chat isn't configured right now. Radio commands still work: try opening a genre, next station, pause, resume or save station.");
     }
-    if(!response.ok)throw new Error(body.error||"Atlas couldn't reach the conversation service. Please try again.");
+    if(!response.ok){
+      if(response.status===429||Number(body.upstream_status)===429)throw new Error("Atlas's online AI chat has reached a service limit. Radio commands still work: try “open reggae radio”, “next station”, “pause radio” or “save station”.");
+      throw new Error("Atlas's online AI chat is temporarily unavailable. Radio commands still work: try “open radio” or “next station”.");
+    }
     let reply=String(body.reply||"I’m here. Tell me what you would like to listen to.");
     const action=String(body.action||"none");
     const value=String(body.value||"");
@@ -759,10 +855,14 @@ async function sendAtlasMessage(raw){
     setAtlasMessage(reply,true);
     setVoiceStatus(action==="none"?"Ready when you are":"Done · "+action.replace(/_/g," "));
   }catch(error){
-    const friendly=error.message||"Atlas is temporarily unavailable.";
+    const friendly=error.name==="TimeoutError"||error.name==="AbortError"||error instanceof TypeError
+      ?"Atlas's online AI chat isn't responding. Radio commands still work: try “open radio” or “next station”."
+      :error.message||"Atlas's online AI chat is temporarily unavailable. Radio commands still work.";
+    state.atlasHistory.push({role:"assistant",content:friendly});
+    state.atlasHistory=state.atlasHistory.slice(-8);
     appendAtlasChat("assistant",friendly);
     setAtlasMessage(friendly,true);
-    setVoiceStatus("Atlas needs its AI connection checked");
+    setVoiceStatus("Online AI limited · radio guide available");
   }finally{
     state.atlasBusy=false;
     $("atlasSend").disabled=false;
@@ -941,8 +1041,11 @@ function welcomeSequence(){
 }
 function init(){
   try{
-    const stored=Number(localStorage.getItem("rolyfeJustListening.atlasVolume.v1"));
-    if(Number.isFinite(stored)&&stored>=0&&stored<=100)state.voiceVolume=stored;
+    const savedVolume=localStorage.getItem("rolyfeJustListening.atlasVolume.v1");
+    if(savedVolume!==null&&savedVolume.trim()!==""){
+      const stored=Number(savedVolume);
+      if(Number.isFinite(stored)&&stored>=0&&stored<=100)state.voiceVolume=stored;
+    }
     state.voiceLanguage=localStorage.getItem("rolyfeJustListening.atlasLanguage.v1")||"en-US";
   }catch(_){}
   readVoices();
