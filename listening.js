@@ -512,7 +512,7 @@ function radioTransportState(){
   const audio=radio("rolRadioAudio"),play=radio("rolRadioPlay"),status=radio("rolRadioStatus")?.textContent?.trim()||"",name=radio("rolRadioStation")?.textContent?.trim()||"";
   const selected=!!name&&!/choose a station|radio is off/i.test(name);
   const connecting=/^(?:connecting|reconnecting)\b/i.test(status),loading=/^(?:finding|loading|searching)\b/i.test(status);
-  const playing=!!audio&&!audio.paused&&!audio.ended&&!audio.error&&!connecting;
+  const playing=!!audio&&!audio.paused&&!audio.ended&&!audio.error&&audio.readyState>=2&&!connecting;
   const hasStation=!!audio?.src||selected||/resume/i.test(play?.textContent||"");
   const rows=Array.from(document.querySelectorAll("#rolRadioList .rol-radio-station"));
   return {audio,play,status,name,selected,connecting,loading,playing,hasStation,rows};
@@ -539,7 +539,7 @@ function radioTransportReply(action){
   if(current.connecting&&(action==="resume"||action==="play"))return radioExtra(2);
   if(!radio("rolRadioPanel")?.classList.contains("open"))launchRadio();
   current=radioTransportState();
-  if(current.loading&&!current.rows.length&&!(action==="resume"&&current.hasStation))return radioExtra(0);
+  if(current.loading&&!current.rows.length&&!(action==="resume"&&current.hasStation)&&!["next","previous","play"].includes(action))return radioExtra(0);
   if(!current.rows.length&&!current.hasStation&&/no stations|could not|unavailable/i.test(current.status))return radioExtra(3);
   if(action==="next"||action==="previous"){
     const button=radio(action==="next"?"rolRadioNext":"rolRadioPrevious");
@@ -680,7 +680,7 @@ function observeAtlasStationSaveButton(){
 }
 function updateQuickPlayback(){
   const current=radioTransportState(),playing=current.playing,hasStation=current.hasStation;
-  const label=playing?"Ⅱ Pause":hasStation?"▶ Resume":"▶ Play";
+  const label=playing?"Ⅱ Pause":current.connecting?"Connecting…":hasStation?"▶ Resume":"▶ Play";
   if(current.play&&!current.connecting&&!current.loading&&current.play.textContent!==label)current.play.textContent=label;
   for(const button of [$("quickPauseToggle"),$("atlasPauseToggle")]){
     if(!button)continue;
@@ -697,7 +697,7 @@ function updateQuickPlayback(){
     const value=title+" · "+actual;
     if(readout.textContent!==value)readout.textContent=value;
   }
-  const art=document.querySelector(".hero-art");if(art)art.classList.toggle("is-playing",playing);
+  const front=$("radioFrontStatus");if(front)front.textContent=(current.selected?current.name+" · ":"")+(current.status||"Choose a station");const fm=$("frontMute");if(fm)fm.textContent=current.audio?.muted?"🔇 Unmute":"🔊 Mute";const fl=$("frontGoLive");if(fl)fl.disabled=!!radio("rolRadioGoLive")?.disabled;const art=document.querySelector(".hero-art");if(art)art.classList.toggle("is-playing",playing);
 }
 function saved(key){return state.saved.some(item=>item.key===key);}
 function persistSaved(){try{localStorage.setItem(SAVED_KEY,JSON.stringify(state.saved));}catch(_){setAtlasMessage("I couldn't save that on this device. Your browser storage may be full or disabled.");}}
@@ -1325,6 +1325,7 @@ async function sendAtlasMessage(raw,options={}){
   $("atlasSend").disabled=true;
   setVoiceStatus("Atlas is thinking…");
   try{
+    const follow=radioFollowCommand(message);if(follow){appendAtlasChat("assistant",follow);setAtlasMessage(follow,true);return;}
     const guide=localGuideReply(message);
     if(guide){
       state.atlasHistory.push({role:"assistant",content:guide.text});state.atlasHistory=state.atlasHistory.slice(-8);
@@ -1558,6 +1559,35 @@ function welcomeSequence(){
   }
   window.setTimeout(tuneRadioLabels,1000);
 }
+// Radio Follow Along: actual media/transport events, not a fixed narration.
+let radioGuideIndex=-1,radioGuideMode=false,radioGuideReview=false,radioGuideVoice=true,radioGuideTargetEl=null,radioGuideTimer=null,radioGuideStationBefore="",radioGuideDone=new Set(),radioGuideSkipped=new Set(),radioProof={scope:false,playing:false,paused:false,resumed:false,next:false,previous:false,saved:false,podcastSearch:false,episodeList:false,episodePlay:false,trackSearch:false};
+const radioGuideSteps=[
+ ["Choose your region","Choose Caribbean or All United States. You can change country and genre whenever you like.",()=>radioProof.scope,()=>$("frontCaribbean")],
+ ["Play a station","Select a station; Atlas waits for actual browser playback. If it fails, try Retry or Next.",()=>radioProof.playing,()=>document.querySelector("#rolRadioList .rol-radio-station")||radio("rolStationSearch")||radio("rolRadioPlay")],
+ ["Pause","Tap Pause and wait for playback to stop.",()=>radioProof.paused,()=>radio("rolRadioPlay")||$("quickPauseToggle")],
+ ["Resume","Tap Play or Resume to hear the station again.",()=>radioProof.resumed,()=>radio("rolRadioPlay")||$("quickPauseToggle")],
+ ["Next station","Tap Next. Atlas waits for a different station to play.",()=>radioProof.next,()=>radio("rolRadioNext")||$("quickNextStation"),true],
+ ["Previous station","Tap Previous to go back to a different station.",()=>radioProof.previous,()=>radio("rolRadioPrevious")||$("quickPreviousStation"),true],
+ ["Save your default","Tap Set as Default to remember a station on this device.",()=>radioProof.saved,()=>radio("rolRadioSetDefault"),true],
+ ["Find a podcast","Pick a topic or type a podcast title. Atlas waits for results.",()=>radioProof.podcastSearch,()=>document.querySelector("[data-podcast-query]")||$("podcastQuery")],
+ ["Open episodes","Tap Episodes on a result to read the publisher feed.",()=>radioProof.episodeList,()=>document.querySelector("[data-load-podcast]")||$("podcastQuery"),true],
+ ["Play an episode","Tap play on an available publisher episode. You can skip unavailable feeds.",()=>radioProof.episodePlay,()=>document.querySelector("#podcastEpisodes audio")||$("podcastQuery"),true],
+ ["Find a track","Search a song name or artist in Find tracks; open the official result.",()=>radioProof.trackSearch,()=>$("trackSearchQuery")],
+ ["Enter the DJ studio","Open the DJ booth when you are ready to mix your own audio.",()=>false,()=>document.querySelector(".dj-hero-link"),true]
+];
+function guideFirst(){return radioGuideSteps.findIndex((_,i)=>!radioGuideDone.has(i)&&!radioGuideSkipped.has(i));}
+function radioGuideHighlight(scroll=true){const item=radioGuideSteps[radioGuideIndex];if(!item)return;if(radioGuideIndex>=1&&radioGuideIndex<=6&&!radio("rolRadioPanel")?.classList.contains("open"))launchRadio();let el=item[3]();if(radioGuideIndex>=7&&radioGuideIndex<=10&&radio("rolRadioPanel")?.classList.contains("open"))radio("rolRadioClose")?.click();if(!el)return;if(radioGuideTargetEl!==el){radioGuideTargetEl?.classList.remove("radio-guide-highlight");radioGuideTargetEl=el;el.classList.add("radio-guide-highlight");}if(scroll)el.scrollIntoView({block:"center",behavior:"smooth"});}
+function radioGuideShow(i,voice=true){if(i<0){radioGuideStop(true);return;}radioGuideIndex=i;const item=radioGuideSteps[i];$("radioGuideTitle").textContent=(radioGuideReview?"Review ":"Step ")+(i+1)+"/"+radioGuideSteps.length+" · "+item[0];$("radioGuideInstruction").textContent=item[1];$("radioGuideSkip").hidden=!item[4]||radioGuideReview;$("radioGuideResume").hidden=!radioGuideReview;radioGuideStationBefore=radioTransportState().name;radioGuideHighlight();if(voice&&radioGuideVoice&&state.aiEnabled)say(item[1]);}
+function radioGuideUpdate(){if(!radioGuideMode||radioGuideIndex<0)return;const c=radioTransportState(),item=radioGuideSteps[radioGuideIndex];if(radioGuideReview){$("radioGuideProof").textContent="Reviewing · actual next step "+(guideFirst()+1);return;}if(radioGuideIndex===1&&c.playing)radioProof.playing=true;if(radioGuideIndex===2&&radioProof.playing&&c.audio?.paused&&!c.connecting)radioProof.paused=true;if(radioGuideIndex===3&&c.playing)radioProof.resumed=true;if(radioGuideIndex===4&&c.playing&&c.name!==radioGuideStationBefore)radioProof.next=true;if(radioGuideIndex===5&&c.playing&&c.name!==radioGuideStationBefore)radioProof.previous=true;if(radioGuideIndex===7&&state.podcastResults.length)radioProof.podcastSearch=true;if(radioGuideIndex===8&&document.querySelector("#podcastEpisodes audio"))radioProof.episodeList=true;if(radioGuideIndex===9&&[...document.querySelectorAll("#podcastEpisodes audio")].some(a=>!a.paused&&a.readyState>=2))radioProof.episodePlay=true;if(radioGuideIndex===11&&$("djStudioDrawer")?.open)radioGuideDone.add(11);
+ $("radioGuideProof").textContent=c.selected?c.name+" · "+c.status:"Waiting for your action · completed "+radioGuideDone.size+" of "+radioGuideSteps.length;
+ if(item[2]()||radioGuideDone.has(radioGuideIndex)){radioGuideDone.add(radioGuideIndex);radioGuideShow(guideFirst());}else if(item[3]()!==radioGuideTargetEl)radioGuideHighlight();}
+function radioGuideStart(){if(document.documentElement.classList.contains("connect-listening"))return;radioGuideMode=true;radioGuideReview=false;document.body.classList.add("radio-guide-active");$("radioGuideDock").hidden=false;radioGuideShow(guideFirst());clearInterval(radioGuideTimer);radioGuideTimer=setInterval(radioGuideUpdate,420);}
+function radioGuideStop(finished=false){radioGuideMode=false;clearInterval(radioGuideTimer);radioGuideTargetEl?.classList.remove("radio-guide-highlight");radioGuideTargetEl=null;document.body.classList.remove("radio-guide-active");if(finished){$("radioGuideTitle").textContent="✓ Radio guide complete";$("radioGuideInstruction").textContent="Continue listening or open your DJ Studio.";$("radioGuideProof").textContent=radioGuideDone.size+" verified steps · "+radioGuideSkipped.size+" optional steps skipped.";$("radioGuideSkip").hidden=true;}else $("radioGuideDock").hidden=true;}
+function radioGuideNext(){if(!radioGuideMode){radioGuideStart();return;}if(radioGuideReview){radioGuideReview=false;radioGuideShow(guideFirst());return;}radioGuideUpdate();if(radioGuideMode)radioGuideHighlight();}
+function radioFollowCommand(raw){const q=String(raw).trim().toLowerCase().replace(/^atlas[, ]+/,"").replace(/[.!?]$/,"");if(/^(start (radio )?(guide|follow along)|radio follow along|follow along radio)$/.test(q)){radioGuideStart();return "Radio Follow Along started.";}if(!radioGuideMode)return null;if(/^(next step|show control|show next button)$/.test(q)){radioGuideNext();return $("radioGuideInstruction").textContent;}if(/^(previous step|back)$/.test(q)){radioGuideReview=true;radioGuideShow(Math.max(0,radioGuideIndex-1));return $("radioGuideInstruction").textContent;}if(/^(resume (guide|step)|resume current step)$/.test(q)){radioGuideReview=false;radioGuideShow(guideFirst());return $("radioGuideInstruction").textContent;}if(/^repeat( step)?$/.test(q))return $("radioGuideInstruction").textContent;if(/^stop guide$/.test(q)){radioGuideStop();return "Guide stopped. Your listening player remains available.";}return null;}
+function chooseFrontScope(code){launchRadio();const b=radio(code==="US"?"rolUnitedStates":"rolCaribbean");if(b)b.click();else{const select=radio("rolRadioCountry");if(select){select.value=code;select.dispatchEvent(new Event("change",{bubbles:true}));}}radioProof.scope=true;radioGuideUpdate();}
+async function trackCatalogSearch(query){const term=String(query||"").trim();if(!term)return;$("trackSearchStatus").textContent="Searching Apple catalog…";$("trackSearchResults").replaceChildren();try{const params=new URLSearchParams({term,entity:"song",media:"music",limit:"24",country:"US"});const response=await fetch("https://itunes.apple.com/search?"+params,{signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error("Catalog service did not respond");const payload=await response.json(),tracks=(payload.results||[]).filter(x=>x.trackName&&x.artistName);$("trackSearchResults").innerHTML=tracks.map(x=>'<article class="track-card"><h3>'+safe(x.trackName)+'</h3><p class="muted">'+safe(x.artistName)+' · '+safe(x.collectionName||"")+'</p><div class="actions"><a class="mini" target="_blank" rel="noopener noreferrer" href="'+safe(x.trackViewUrl||openLinkSearch("spotify",x.trackName,x.artistName))+'">Official catalog ↗</a><a class="mini" target="_blank" rel="noopener noreferrer" href="'+safe(openLinkSearch("spotify",x.trackName,x.artistName))+'">Spotify ↗</a><a class="mini" target="_blank" rel="noopener noreferrer" href="'+safe(openLinkSearch("youtube",x.trackName,x.artistName))+'">YouTube Music ↗</a></div></article>').join("");$("trackSearchStatus").textContent=tracks.length+" catalog matches · metadata only. Load audio you own or have permission to mix into the DJ crate.";if(tracks.length)radioProof.trackSearch=true;}catch(e){$("trackSearchStatus").textContent="Apple catalog unavailable. Search MusicBrainz or the official music services.";const url="https://musicbrainz.org/search?query="+encodeURIComponent(term)+"&type=recording&method=indexed";$("trackSearchResults").innerHTML='<a class="mini" target="_blank" rel="noopener noreferrer" href="'+safe(url)+'">Search MusicBrainz ↗</a><a class="mini" target="_blank" rel="noopener noreferrer" href="'+safe(openLinkSearch("spotify",term,""))+'">Search Spotify ↗</a>'; }radioGuideUpdate();}
+function bindRadioFront(){if(!$("radioFollowStart")||document.documentElement.classList.contains("connect-listening"))return;$("radioFollowStart").onclick=()=>{if(guideFirst()<0){radioGuideDone.clear();radioGuideSkipped.clear();Object.keys(radioProof).forEach(k=>radioProof[k]=false);}radioGuideStart();};$("frontCaribbean").onclick=()=>chooseFrontScope("ALL");$("frontUS").onclick=()=>chooseFrontScope("US");$("frontRadioSearch").onclick=()=>{launchRadio();radio("rolStationQuery")?.focus();};for(const [id,target] of [["frontStop","rolRadioStop"],["frontRetry","rolRadioRetry"],["frontMute","rolRadioMute"],["frontGoLive","rolRadioGoLive"]])$(id).onclick=()=>{launchRadio();radio(target)?.click();};$("radioGuideClose").onclick=()=>radioGuideStop();$("radioGuideShow").onclick=()=>radioGuideHighlight();$("radioGuidePrev").onclick=()=>{if(!radioGuideMode)return;radioGuideReview=true;radioGuideShow(Math.max(0,radioGuideIndex-1));};$("radioGuideNext").onclick=radioGuideNext;$("radioGuideResume").onclick=()=>{radioGuideReview=false;radioGuideShow(guideFirst());};$("radioGuideRepeat").onclick=()=>{if(state.aiEnabled)say($("radioGuideInstruction").textContent);};$("radioGuideVoice").onclick=()=>{radioGuideVoice=!radioGuideVoice;$("radioGuideVoice").textContent=radioGuideVoice?"Voice on":"Voice off";$("radioGuideVoice").setAttribute("aria-pressed",String(radioGuideVoice));if(!radioGuideVoice)window.speechSynthesis?.cancel();};$("radioGuideSkip").onclick=()=>{if(radioGuideSteps[radioGuideIndex]?.[4]){radioGuideSkipped.add(radioGuideIndex);radioGuideReview=false;radioGuideShow(guideFirst());}};$("trackSearchForm").addEventListener("submit",e=>{e.preventDefault();trackCatalogSearch($("trackSearchQuery").value);});document.addEventListener("change",e=>{if(e.target.id==="rolRadioCountry"){radioProof.scope=true;radioGuideUpdate();}});document.addEventListener("click",e=>{const btn=e.target.closest("button");if(!btn)return;if(["rolCaribbean","rolUnitedStates"].includes(btn.id))radioProof.scope=true;if(btn.id==="rolRadioSetDefault"&&!btn.disabled&&radioTransportState().selected)radioProof.saved=true;});document.addEventListener("playing",e=>{if(e.target.matches?.("#podcastEpisodes audio")){radio("rolRadioAudio")?.pause();radioProof.episodePlay=true;}},true);document.addEventListener("playing",e=>{if(e.target.id==="rolRadioAudio")document.querySelectorAll("#podcastEpisodes audio").forEach(a=>a.pause())},true);setInterval(updateQuickPlayback,750);}
 function init(){
   try{
     const savedVolume=localStorage.getItem("rolyfeJustListening.atlasVolume.v1");
@@ -1568,7 +1598,7 @@ function init(){
     state.voiceLanguage=canonicalVoiceLanguage(localStorage.getItem("rolyfeJustListening.atlasLanguage.v1")||"en-US");
   }catch(_){}
   readVoices();
-  bind();renderSaved();renderArtistPicks();
+  bind();bindRadioFront();renderSaved();renderArtistPicks();
   $("atlasVolume").value=String(state.voiceVolume);
   $("atlasVolumeValue").textContent=state.voiceVolume+"%";
   setAIEnabled(state.aiEnabled);
